@@ -1,0 +1,8 @@
+framework module "SonyCameraBridge" {
+	header "ref.h"
+    header "Mobile.objc.h"
+    header "Universe.objc.h"
+    header "SonyCameraBridge.h"
+
+    export *
+}

@@ -1,0 +1,13 @@
+# Simple warm look, 2x2x2. Red changes fastest.
+TITLE "Warm Study"
+LUT_3D_SIZE 2
+DOMAIN_MIN 0 0 0
+DOMAIN_MAX 1 1 1
+0.03 0.015 0
+1 0.015 0
+0.03 1 0
+1 1 0
+0.03 0.015 0.88
+1 0.015 0.88
+0.03 1 0.88
+1 1 0.88

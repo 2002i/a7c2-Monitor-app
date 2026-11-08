@@ -1,0 +1,62 @@
+{
+  "info" : {
+    "version" : 1,
+    "author" : "xcode"
+  },
+  "images" : [
+    {
+      "scale" : "2x",
+      "filename" : "icon-0.png",
+      "idiom" : "iphone",
+      "size" : "20x20"
+    },
+    {
+      "size" : "20x20",
+      "filename" : "icon-1.png",
+      "scale" : "3x",
+      "idiom" : "iphone"
+    },
+    {
+      "filename" : "icon-2.png",
+      "scale" : "2x",
+      "size" : "29x29",
+      "idiom" : "iphone"
+    },
+    {
+      "idiom" : "iphone",
+      "filename" : "icon-3.png",
+      "size" : "29x29",
+      "scale" : "3x"
+    },
+    {
+      "idiom" : "iphone",
+      "scale" : "2x",
+      "size" : "40x40",
+      "filename" : "icon-4.png"
+    },
+    {
+      "scale" : "3x",
+      "idiom" : "iphone",
+      "size" : "40x40",
+      "filename" : "icon-5.png"
+    },
+    {
+      "idiom" : "iphone",
+      "scale" : "2x",
+      "filename" : "icon-6.png",
+      "size" : "60x60"
+    },
+    {
+      "filename" : "icon-7.png",
+      "idiom" : "iphone",
+      "size" : "60x60",
+      "scale" : "3x"
+    },
+    {
+      "size" : "1024x1024",
+      "filename" : "icon-8.png",
+      "idiom" : "ios-marketing",
+      "scale" : "1x"
+    }
+  ]
+}

@@ -1,0 +1,653 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07F1AAC580B77A8D1C711BFB /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D9A3C42556F48F8E71D2CE /* GalleryView.swift */; };
+		0A9F8ABA094CC48A4969B5A6 /* CameraCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF567AA6464E067C7976EA7D /* CameraCredentialStore.swift */; };
+		0D36D15EBE31EBEFA948FCE5 /* RemoteParametersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA28498FB08AD6796A42506 /* RemoteParametersView.swift */; };
+		135F17087D501029ECE2028C /* ParameterCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F07368ECC6F7CA9B660EF13F /* ParameterCoverageTests.swift */; };
+		148AB992D2810882D437994E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 035E29378C6723156F53985E /* Theme.swift */; };
+		186DFE96C0F7BE3D7368E822 /* PresetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97794A264BFE06CC618DE497 /* PresetsView.swift */; };
+		1D0A52CFF46FA750B85C3153 /* CameraContentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEFBE84E0E89E49523A9A0A1 /* CameraContentsView.swift */; };
+		22B6358FD3D54FE176501CFC /* NetworkProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F0615D5D0D5D60D94FDA44A /* NetworkProbe.swift */; };
+		26971EF8CC69A324CA866801 /* AutoConnectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7CF19F08C47CF87F966467 /* AutoConnectionTests.swift */; };
+		26AB695E1D770B48CFD78060 /* MonitorProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80E4CE4EDBC9C31726A3DD74 /* MonitorProcessor.swift */; };
+		334A3C39B51794BF5A4AFC1E /* WarmLight.cube in Resources */ = {isa = PBXBuildFile; fileRef = 36635A82C8821A76033A4196 /* WarmLight.cube */; };
+		33A9B677CAFB6F9E2722E4B3 /* CameraAutoConnector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19EAB67477BB0C9A8B5584B4 /* CameraAutoConnector.swift */; };
+		3DA53609B465D7511083A8A5 /* PreviewRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E278A758F8F3CE847A172F6A /* PreviewRecorder.swift */; };
+		437FBD75A8EBB8A120C965A9 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 193776FB84CA74A2EE9F1253 /* SystemConfiguration.framework */; };
+		461176CAAFBB0BA1231B5B3E /* libresolv.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2364EF32934ADD28528BAE13 /* libresolv.dylib */; };
+		518319ADDB4FA69758FC9E2F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7DE0DC65C604016CD49C324 /* Foundation.framework */; };
+		579CA1D498EA25648D1390DF /* SonyBLEHandshake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DDA89234FDA4A76DDFB6E76 /* SonyBLEHandshake.swift */; };
+		593EA431EF142F5B2B1B36B6 /* ConnectionDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32BDA554B592044F4410395B /* ConnectionDiagnostics.swift */; };
+		6A79B6ACABE17430BFA141B4 /* LUTRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA463EAE714FDC2169D41E1C /* LUTRenderer.swift */; };
+		73E4C51F915B461F39825D60 /* SonyCameraClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A42C30E34BB49787B0FFA71 /* SonyCameraClient.swift */; };
+		75A7DA7F200931B09C22B84C /* CameraMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538ADE21B2F8A4B7EE46C063 /* CameraMedia.swift */; };
+		77A80A2A308D933BD5C45C43 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 777217A9714F9EC483F02CB5 /* Security.framework */; };
+		78A5C14C5CFD370FBFC17870 /* ThirdPartyNotices.txt in Resources */ = {isa = PBXBuildFile; fileRef = A3EA51D1053318A476A29DC1 /* ThirdPartyNotices.txt */; };
+		7DA5D1DDF1CC09CFFBF2E0E7 /* SonyCameraBridge.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F867290F23F37E547DCD2FFC /* SonyCameraBridge.xcframework */; };
+		7E5C19929B430F24698340C9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AD7C1D52F2560965C62ECAB8 /* Assets.xcassets */; };
+		856220D01BFD10BCFFECA2FD /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7DE0DC65C604016CD49C324 /* Foundation.framework */; };
+		8ADC6E48381A994715EFE5A0 /* CameraSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80EDFCD97A496E62CA81CFA /* CameraSettings.swift */; };
+		95DCCE0C031E94C268357021 /* ExposureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 290C7BC273E3D693E4C488B1 /* ExposureView.swift */; };
+		9E35BD4AD104FEB8E42D9DAC /* SonyBluetoothManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18545DDA0F6845548B0A565C /* SonyBluetoothManager.swift */; };
+		9EA301C8614950591181B412 /* LUTPhotoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D4B4F89F1FC67B043954EA0 /* LUTPhotoTests.swift */; };
+		A2A6C0E44A9E86504D52A6F4 /* A7C2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = D314A4FAF4D3FE4505859C21 /* A7C2App.swift */; };
+		A2C2BC499C343FCD5BD45AED /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0EB8E28489F6F50DC20930A9 /* AVFoundation.framework */; };
+		AEBEAD3C9C965E4453DE5582 /* PhotoLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1F31C9FF7A9E19E585D12F /* PhotoLibrary.swift */; };
+		AEF06452AE7C5B1E48EC14BB /* MonitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A6B3AAD032B017B9BE6607 /* MonitorView.swift */; };
+		BA90C2B6C8077C3A13469A35 /* MonitoringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF6DC7C36870CC93AF871891 /* MonitoringTests.swift */; };
+		BAE8FBC46F5798B76E2C114C /* PhotoSavingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3FCBCF8BC1F6BF69CC7C037 /* PhotoSavingTests.swift */; };
+		BFCCA676F68581BF42F724B3 /* CameraClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48AD6FD28886905EF800BE37 /* CameraClient.swift */; };
+		C0F5C472CD83768F1AFF84B1 /* ConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5744C8919535DF6A63D3ACB8 /* ConnectionView.swift */; };
+		C2C0449E1215EC2D759153F2 /* AssistToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B5913B029C2B577536FC60 /* AssistToolsView.swift */; };
+		C72FE60724B4543608F4AF75 /* LUTView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F80B20F760E66083043A7E9 /* LUTView.swift */; };
+		C79370F866428CDFE0A11DC7 /* CameraFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB276BA01758E1B12D50F598 /* CameraFlowTests.swift */; };
+		C7C576E86E9F0BF99926380A /* StillPhotoReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56F0BCCEBC145AF5D247DF17 /* StillPhotoReviewView.swift */; };
+		C9FB91DCE813F034A9568DF3 /* SonyBLEProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866F5827694ACFDB78D8DB55 /* SonyBLEProtocol.swift */; };
+		D47866806B79661EF206CA28 /* CoreBluetooth.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DB8A5CD893E92EF850A34358 /* CoreBluetooth.framework */; };
+		D71DF56BB5E99752E537DD90 /* CameraDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE00F12B90418CD4307A7750 /* CameraDiscovery.swift */; };
+		E0E284BA2A1CA6A081BA19D4 /* CubeLUT.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3755E50CF39B832DE39242FF /* CubeLUT.swift */; };
+		E283EC32496D1CA062B1B7C7 /* CameraStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CFD65B6753D3B70C71C1C7F /* CameraStore.swift */; };
+		E8343818D59886E9E16A2B7E /* RemoteProperty.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B19C45F48D739370E393F75 /* RemoteProperty.swift */; };
+		F5D1B84D30A02983003E7DEF /* LUTLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5D1B84C30A02983003E7DEF /* LUTLibrary.swift */; };
+		F5D1B84F30A02BE2003E7DEF /* MonitorLUTQuickOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5D1B84E30A02BE2003E7DEF /* MonitorLUTQuickOverlay.swift */; };
+		F5D1B85130A0380D003E7DEF /* LUTAcrylicStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5D1B85030A0380D003E7DEF /* LUTAcrylicStyle.swift */; };
+		FC503C7AA0C3041963668E93 /* ConnectivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE40E202B9A5D3E6C463296E /* ConnectivityTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E9D44F616CFA6EBEA9D73A8A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 69339EBCCB67E594B52E0335 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9A2C6F247270851378A4C9D;
+			remoteInfo = A7C2;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		035E29378C6723156F53985E /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Theme.swift; path = A7C2/Views/Theme.swift; sourceTree = "<group>"; };
+		07B5913B029C2B577536FC60 /* AssistToolsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AssistToolsView.swift; path = A7C2/Views/AssistToolsView.swift; sourceTree = "<group>"; };
+		0EB8E28489F6F50DC20930A9 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/AVFoundation.framework; sourceTree = DEVELOPER_DIR; };
+		0F80B20F760E66083043A7E9 /* LUTView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LUTView.swift; path = A7C2/Views/LUTView.swift; sourceTree = "<group>"; };
+		18545DDA0F6845548B0A565C /* SonyBluetoothManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SonyBluetoothManager.swift; path = A7C2/Services/SonyBluetoothManager.swift; sourceTree = "<group>"; };
+		193776FB84CA74A2EE9F1253 /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/SystemConfiguration.framework; sourceTree = DEVELOPER_DIR; };
+		19EAB67477BB0C9A8B5584B4 /* CameraAutoConnector.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraAutoConnector.swift; path = A7C2/Services/CameraAutoConnector.swift; sourceTree = "<group>"; };
+		1B19C45F48D739370E393F75 /* RemoteProperty.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RemoteProperty.swift; path = Sources/A7C2Core/RemoteProperty.swift; sourceTree = "<group>"; };
+		1D4B4F89F1FC67B043954EA0 /* LUTPhotoTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LUTPhotoTests.swift; path = A7C2Tests/LUTPhotoTests.swift; sourceTree = "<group>"; };
+		1DDA89234FDA4A76DDFB6E76 /* SonyBLEHandshake.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SonyBLEHandshake.swift; path = Sources/A7C2Core/SonyBLEHandshake.swift; sourceTree = "<group>"; };
+		2364EF32934ADD28528BAE13 /* libresolv.dylib */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = "compiled.mach-o.dylib"; name = libresolv.dylib; path = usr/lib/libresolv.dylib; sourceTree = SDKROOT; };
+		290C7BC273E3D693E4C488B1 /* ExposureView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExposureView.swift; path = A7C2/Views/ExposureView.swift; sourceTree = "<group>"; };
+		2DA28498FB08AD6796A42506 /* RemoteParametersView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RemoteParametersView.swift; path = A7C2/Views/RemoteParametersView.swift; sourceTree = "<group>"; };
+		32BDA554B592044F4410395B /* ConnectionDiagnostics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ConnectionDiagnostics.swift; path = A7C2/Services/ConnectionDiagnostics.swift; sourceTree = "<group>"; };
+		36635A82C8821A76033A4196 /* WarmLight.cube */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; name = WarmLight.cube; path = A7C2/Resources/LUTs/WarmLight.cube; sourceTree = "<group>"; };
+		3755E50CF39B832DE39242FF /* CubeLUT.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CubeLUT.swift; path = Sources/A7C2Core/CubeLUT.swift; sourceTree = "<group>"; };
+		3CFD65B6753D3B70C71C1C7F /* CameraStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraStore.swift; path = A7C2/Models/CameraStore.swift; sourceTree = "<group>"; };
+		3F0615D5D0D5D60D94FDA44A /* NetworkProbe.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NetworkProbe.swift; path = A7C2/Services/NetworkProbe.swift; sourceTree = "<group>"; };
+		48AD6FD28886905EF800BE37 /* CameraClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraClient.swift; path = A7C2/Services/CameraClient.swift; sourceTree = "<group>"; };
+		538ADE21B2F8A4B7EE46C063 /* CameraMedia.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraMedia.swift; path = Sources/A7C2Core/CameraMedia.swift; sourceTree = "<group>"; };
+		56F0BCCEBC145AF5D247DF17 /* StillPhotoReviewView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = StillPhotoReviewView.swift; path = A7C2/Views/StillPhotoReviewView.swift; sourceTree = "<group>"; };
+		5744C8919535DF6A63D3ACB8 /* ConnectionView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ConnectionView.swift; path = A7C2/Views/ConnectionView.swift; sourceTree = "<group>"; };
+		6A42C30E34BB49787B0FFA71 /* SonyCameraClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SonyCameraClient.swift; path = A7C2/Services/SonyCameraClient.swift; sourceTree = "<group>"; };
+		6F1F31C9FF7A9E19E585D12F /* PhotoLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhotoLibrary.swift; path = A7C2/Services/PhotoLibrary.swift; sourceTree = "<group>"; };
+		73A6B3AAD032B017B9BE6607 /* MonitorView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MonitorView.swift; path = A7C2/Views/MonitorView.swift; sourceTree = "<group>"; };
+		777217A9714F9EC483F02CB5 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Security.framework; sourceTree = DEVELOPER_DIR; };
+		7F7CF19F08C47CF87F966467 /* AutoConnectionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AutoConnectionTests.swift; path = A7C2Tests/AutoConnectionTests.swift; sourceTree = "<group>"; };
+		80E4CE4EDBC9C31726A3DD74 /* MonitorProcessor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MonitorProcessor.swift; path = A7C2/Services/MonitorProcessor.swift; sourceTree = "<group>"; };
+		81D9A3C42556F48F8E71D2CE /* GalleryView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GalleryView.swift; path = A7C2/Views/GalleryView.swift; sourceTree = "<group>"; };
+		866F5827694ACFDB78D8DB55 /* SonyBLEProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SonyBLEProtocol.swift; path = Sources/A7C2Core/SonyBLEProtocol.swift; sourceTree = "<group>"; };
+		97794A264BFE06CC618DE497 /* PresetsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PresetsView.swift; path = A7C2/Views/PresetsView.swift; sourceTree = "<group>"; };
+		A3EA51D1053318A476A29DC1 /* ThirdPartyNotices.txt */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; name = ThirdPartyNotices.txt; path = A7C2/Resources/ThirdPartyNotices.txt; sourceTree = "<group>"; };
+		A7DE0DC65C604016CD49C324 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		AD7C1D52F2560965C62ECAB8 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = A7C2/Resources/Assets.xcassets; sourceTree = "<group>"; };
+		BE40E202B9A5D3E6C463296E /* ConnectivityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ConnectivityTests.swift; path = A7C2Tests/ConnectivityTests.swift; sourceTree = "<group>"; };
+		BEFBE84E0E89E49523A9A0A1 /* CameraContentsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraContentsView.swift; path = A7C2/Views/CameraContentsView.swift; sourceTree = "<group>"; };
+		C1AC5F2CED06E44DBA5E9986 /* A7C2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = A7C2.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CB276BA01758E1B12D50F598 /* CameraFlowTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraFlowTests.swift; path = A7C2Tests/CameraFlowTests.swift; sourceTree = "<group>"; };
+		CF567AA6464E067C7976EA7D /* CameraCredentialStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraCredentialStore.swift; path = A7C2/Services/CameraCredentialStore.swift; sourceTree = "<group>"; };
+		D314A4FAF4D3FE4505859C21 /* A7C2App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = A7C2App.swift; path = A7C2/App/A7C2App.swift; sourceTree = "<group>"; };
+		D3FCBCF8BC1F6BF69CC7C037 /* PhotoSavingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhotoSavingTests.swift; path = A7C2Tests/PhotoSavingTests.swift; sourceTree = "<group>"; };
+		D80EDFCD97A496E62CA81CFA /* CameraSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraSettings.swift; path = Sources/A7C2Core/CameraSettings.swift; sourceTree = "<group>"; };
+		DB8A5CD893E92EF850A34358 /* CoreBluetooth.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreBluetooth.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/CoreBluetooth.framework; sourceTree = DEVELOPER_DIR; };
+		DE00F12B90418CD4307A7750 /* CameraDiscovery.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CameraDiscovery.swift; path = A7C2/Services/CameraDiscovery.swift; sourceTree = "<group>"; };
+		E278A758F8F3CE847A172F6A /* PreviewRecorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PreviewRecorder.swift; path = A7C2/Services/PreviewRecorder.swift; sourceTree = "<group>"; };
+		EA463EAE714FDC2169D41E1C /* LUTRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LUTRenderer.swift; path = A7C2/Services/LUTRenderer.swift; sourceTree = "<group>"; };
+		EA7879F57496BA57C2C1D6AD /* A7C2Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = A7C2Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EF6DC7C36870CC93AF871891 /* MonitoringTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MonitoringTests.swift; path = A7C2Tests/MonitoringTests.swift; sourceTree = "<group>"; };
+		F07368ECC6F7CA9B660EF13F /* ParameterCoverageTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ParameterCoverageTests.swift; path = A7C2Tests/ParameterCoverageTests.swift; sourceTree = "<group>"; };
+		F5D1B84C30A02983003E7DEF /* LUTLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LUTLibrary.swift; sourceTree = "<group>"; };
+		F5D1B84E30A02BE2003E7DEF /* MonitorLUTQuickOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorLUTQuickOverlay.swift; sourceTree = "<group>"; };
+		F5D1B85030A0380D003E7DEF /* LUTAcrylicStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTAcrylicStyle.swift; sourceTree = "<group>"; };
+		F867290F23F37E547DCD2FFC /* SonyCameraBridge.xcframework */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = wrapper.xcframework; name = SonyCameraBridge.xcframework; path = Vendor/SonyCameraBridge.xcframework; sourceTree = "<group>"; };
+		FA3C69C1531E2EFB8ADBC6ED /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = Info.plist; path = A7C2/Resources/Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		815550571D90D9A5FA515191 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				518319ADDB4FA69758FC9E2F /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0198F89AB588D49EFDA5788 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				856220D01BFD10BCFFECA2FD /* Foundation.framework in Frameworks */,
+				7DA5D1DDF1CC09CFFBF2E0E7 /* SonyCameraBridge.xcframework in Frameworks */,
+				77A80A2A308D933BD5C45C43 /* Security.framework in Frameworks */,
+				437FBD75A8EBB8A120C965A9 /* SystemConfiguration.framework in Frameworks */,
+				D47866806B79661EF206CA28 /* CoreBluetooth.framework in Frameworks */,
+				A2C2BC499C343FCD5BD45AED /* AVFoundation.framework in Frameworks */,
+				461176CAAFBB0BA1231B5B3E /* libresolv.dylib in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		08DDF20C413967541EFAA249 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				7F7CF19F08C47CF87F966467 /* AutoConnectionTests.swift */,
+				CB276BA01758E1B12D50F598 /* CameraFlowTests.swift */,
+				BE40E202B9A5D3E6C463296E /* ConnectivityTests.swift */,
+				1D4B4F89F1FC67B043954EA0 /* LUTPhotoTests.swift */,
+				EF6DC7C36870CC93AF871891 /* MonitoringTests.swift */,
+				F07368ECC6F7CA9B660EF13F /* ParameterCoverageTests.swift */,
+				D3FCBCF8BC1F6BF69CC7C037 /* PhotoSavingTests.swift */,
+			);
+			name = Tests;
+			sourceTree = "<group>";
+		};
+		236C1B5083FB38742FD5D8F7 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				DFD82AEA652BDD0E204FE3CE /* iOS */,
+				F867290F23F37E547DCD2FFC /* SonyCameraBridge.xcframework */,
+				2364EF32934ADD28528BAE13 /* libresolv.dylib */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		5671ECC095B88812F1B6978B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C1AC5F2CED06E44DBA5E9986 /* A7C2.app */,
+				EA7879F57496BA57C2C1D6AD /* A7C2Tests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B4BD59629D2BFA5BE4077A25 = {
+			isa = PBXGroup;
+			children = (
+				5671ECC095B88812F1B6978B /* Products */,
+				236C1B5083FB38742FD5D8F7 /* Frameworks */,
+				D5217965E9FF16492F40CBA3 /* Sources */,
+				CB3DE703349CB9CDED05377B /* Resources */,
+				08DDF20C413967541EFAA249 /* Tests */,
+			);
+			sourceTree = "<group>";
+		};
+		CB3DE703349CB9CDED05377B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AD7C1D52F2560965C62ECAB8 /* Assets.xcassets */,
+				A3EA51D1053318A476A29DC1 /* ThirdPartyNotices.txt */,
+				36635A82C8821A76033A4196 /* WarmLight.cube */,
+				FA3C69C1531E2EFB8ADBC6ED /* Info.plist */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		D5217965E9FF16492F40CBA3 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				D314A4FAF4D3FE4505859C21 /* A7C2App.swift */,
+				3CFD65B6753D3B70C71C1C7F /* CameraStore.swift */,
+				19EAB67477BB0C9A8B5584B4 /* CameraAutoConnector.swift */,
+				48AD6FD28886905EF800BE37 /* CameraClient.swift */,
+				CF567AA6464E067C7976EA7D /* CameraCredentialStore.swift */,
+				DE00F12B90418CD4307A7750 /* CameraDiscovery.swift */,
+				32BDA554B592044F4410395B /* ConnectionDiagnostics.swift */,
+				EA463EAE714FDC2169D41E1C /* LUTRenderer.swift */,
+				80E4CE4EDBC9C31726A3DD74 /* MonitorProcessor.swift */,
+				3F0615D5D0D5D60D94FDA44A /* NetworkProbe.swift */,
+				6F1F31C9FF7A9E19E585D12F /* PhotoLibrary.swift */,
+				E278A758F8F3CE847A172F6A /* PreviewRecorder.swift */,
+				18545DDA0F6845548B0A565C /* SonyBluetoothManager.swift */,
+				6A42C30E34BB49787B0FFA71 /* SonyCameraClient.swift */,
+				07B5913B029C2B577536FC60 /* AssistToolsView.swift */,
+				BEFBE84E0E89E49523A9A0A1 /* CameraContentsView.swift */,
+				5744C8919535DF6A63D3ACB8 /* ConnectionView.swift */,
+				290C7BC273E3D693E4C488B1 /* ExposureView.swift */,
+				81D9A3C42556F48F8E71D2CE /* GalleryView.swift */,
+				0F80B20F760E66083043A7E9 /* LUTView.swift */,
+				F5D1B84C30A02983003E7DEF /* LUTLibrary.swift */,
+				73A6B3AAD032B017B9BE6607 /* MonitorView.swift */,
+				97794A264BFE06CC618DE497 /* PresetsView.swift */,
+				2DA28498FB08AD6796A42506 /* RemoteParametersView.swift */,
+				56F0BCCEBC145AF5D247DF17 /* StillPhotoReviewView.swift */,
+				035E29378C6723156F53985E /* Theme.swift */,
+				538ADE21B2F8A4B7EE46C063 /* CameraMedia.swift */,
+				D80EDFCD97A496E62CA81CFA /* CameraSettings.swift */,
+				3755E50CF39B832DE39242FF /* CubeLUT.swift */,
+				1B19C45F48D739370E393F75 /* RemoteProperty.swift */,
+				1DDA89234FDA4A76DDFB6E76 /* SonyBLEHandshake.swift */,
+				866F5827694ACFDB78D8DB55 /* SonyBLEProtocol.swift */,
+				F5D1B84E30A02BE2003E7DEF /* MonitorLUTQuickOverlay.swift */,
+				F5D1B85030A0380D003E7DEF /* LUTAcrylicStyle.swift */,
+			);
+			name = Sources;
+			sourceTree = "<group>";
+		};
+		DFD82AEA652BDD0E204FE3CE /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				A7DE0DC65C604016CD49C324 /* Foundation.framework */,
+				777217A9714F9EC483F02CB5 /* Security.framework */,
+				193776FB84CA74A2EE9F1253 /* SystemConfiguration.framework */,
+				DB8A5CD893E92EF850A34358 /* CoreBluetooth.framework */,
+				0EB8E28489F6F50DC20930A9 /* AVFoundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6081BD90CB7B1CBA2DBF30C9 /* A7C2Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 24326C7B145B84A8466EC6C8 /* Build configuration list for PBXNativeTarget "A7C2Tests" */;
+			buildPhases = (
+				246CD9B6A8C4EFCFF271DE01 /* Sources */,
+				815550571D90D9A5FA515191 /* Frameworks */,
+				04911C077269FF413FF18F9C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0DDABE3C6E4B4C96EAF6006B /* PBXTargetDependency */,
+			);
+			name = A7C2Tests;
+			productName = A7C2Tests;
+			productReference = EA7879F57496BA57C2C1D6AD /* A7C2Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		E9A2C6F247270851378A4C9D /* A7C2 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 92A03FFDEE0FFAB16D793C85 /* Build configuration list for PBXNativeTarget "A7C2" */;
+			buildPhases = (
+				0B7B65593611CBD9E316EE11 /* Sources */,
+				B0198F89AB588D49EFDA5788 /* Frameworks */,
+				DFADF6BB937CB1D9946227C5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = A7C2;
+			productName = A7C2;
+			productReference = C1AC5F2CED06E44DBA5E9986 /* A7C2.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		69339EBCCB67E594B52E0335 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 92F85938451FD41AB31C15B1 /* Build configuration list for PBXProject "A7C2" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B4BD59629D2BFA5BE4077A25;
+			productRefGroup = 5671ECC095B88812F1B6978B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E9A2C6F247270851378A4C9D /* A7C2 */,
+				6081BD90CB7B1CBA2DBF30C9 /* A7C2Tests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		04911C077269FF413FF18F9C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DFADF6BB937CB1D9946227C5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E5C19929B430F24698340C9 /* Assets.xcassets in Resources */,
+				78A5C14C5CFD370FBFC17870 /* ThirdPartyNotices.txt in Resources */,
+				334A3C39B51794BF5A4AFC1E /* WarmLight.cube in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0B7B65593611CBD9E316EE11 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F5D1B84F30A02BE2003E7DEF /* MonitorLUTQuickOverlay.swift in Sources */,
+				A2A6C0E44A9E86504D52A6F4 /* A7C2App.swift in Sources */,
+				E283EC32496D1CA062B1B7C7 /* CameraStore.swift in Sources */,
+				33A9B677CAFB6F9E2722E4B3 /* CameraAutoConnector.swift in Sources */,
+				BFCCA676F68581BF42F724B3 /* CameraClient.swift in Sources */,
+				0A9F8ABA094CC48A4969B5A6 /* CameraCredentialStore.swift in Sources */,
+				D71DF56BB5E99752E537DD90 /* CameraDiscovery.swift in Sources */,
+				593EA431EF142F5B2B1B36B6 /* ConnectionDiagnostics.swift in Sources */,
+				6A79B6ACABE17430BFA141B4 /* LUTRenderer.swift in Sources */,
+				26AB695E1D770B48CFD78060 /* MonitorProcessor.swift in Sources */,
+				22B6358FD3D54FE176501CFC /* NetworkProbe.swift in Sources */,
+				AEBEAD3C9C965E4453DE5582 /* PhotoLibrary.swift in Sources */,
+				3DA53609B465D7511083A8A5 /* PreviewRecorder.swift in Sources */,
+				9E35BD4AD104FEB8E42D9DAC /* SonyBluetoothManager.swift in Sources */,
+				73E4C51F915B461F39825D60 /* SonyCameraClient.swift in Sources */,
+				C2C0449E1215EC2D759153F2 /* AssistToolsView.swift in Sources */,
+				1D0A52CFF46FA750B85C3153 /* CameraContentsView.swift in Sources */,
+				C0F5C472CD83768F1AFF84B1 /* ConnectionView.swift in Sources */,
+				95DCCE0C031E94C268357021 /* ExposureView.swift in Sources */,
+				07F1AAC580B77A8D1C711BFB /* GalleryView.swift in Sources */,
+				C72FE60724B4543608F4AF75 /* LUTView.swift in Sources */,
+				F5D1B85130A0380D003E7DEF /* LUTAcrylicStyle.swift in Sources */,
+				AEF06452AE7C5B1E48EC14BB /* MonitorView.swift in Sources */,
+				F5D1B84D30A02983003E7DEF /* LUTLibrary.swift in Sources */,
+				186DFE96C0F7BE3D7368E822 /* PresetsView.swift in Sources */,
+				0D36D15EBE31EBEFA948FCE5 /* RemoteParametersView.swift in Sources */,
+				C7C576E86E9F0BF99926380A /* StillPhotoReviewView.swift in Sources */,
+				148AB992D2810882D437994E /* Theme.swift in Sources */,
+				75A7DA7F200931B09C22B84C /* CameraMedia.swift in Sources */,
+				8ADC6E48381A994715EFE5A0 /* CameraSettings.swift in Sources */,
+				E0E284BA2A1CA6A081BA19D4 /* CubeLUT.swift in Sources */,
+				E8343818D59886E9E16A2B7E /* RemoteProperty.swift in Sources */,
+				579CA1D498EA25648D1390DF /* SonyBLEHandshake.swift in Sources */,
+				C9FB91DCE813F034A9568DF3 /* SonyBLEProtocol.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		246CD9B6A8C4EFCFF271DE01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				26971EF8CC69A324CA866801 /* AutoConnectionTests.swift in Sources */,
+				C79370F866428CDFE0A11DC7 /* CameraFlowTests.swift in Sources */,
+				FC503C7AA0C3041963668E93 /* ConnectivityTests.swift in Sources */,
+				9EA301C8614950591181B412 /* LUTPhotoTests.swift in Sources */,
+				BA90C2B6C8077C3A13469A35 /* MonitoringTests.swift in Sources */,
+				135F17087D501029ECE2028C /* ParameterCoverageTests.swift in Sources */,
+				BAE8FBC46F5798B76E2C114C /* PhotoSavingTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0DDABE3C6E4B4C96EAF6006B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = A7C2;
+			target = E9A2C6F247270851378A4C9D /* A7C2 */;
+			targetProxy = E9D44F616CFA6EBEA9D73A8A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		03ED552DDFEAC2FF61BA0D3A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = TGD88GFXFZ;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = A7C2/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.7.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dong.A7C2;
+				PRODUCT_NAME = A7C2;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = targeted;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		2CBBC7FF08A09AE473AB2D36 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TGD88GFXFZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dong.A7C2Tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/A7C2.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/A7C2";
+			};
+			name = Debug;
+		};
+		34633A550FECB7AF98880298 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TGD88GFXFZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dong.A7C2Tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/A7C2.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/A7C2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		39A2F1542A34D6C9642FA9E2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		3CD2765EC9151C3537676714 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6ED71BB9F75D36C935D7744C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = TGD88GFXFZ;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = A7C2/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.7.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dong.A7C2;
+				PRODUCT_NAME = A7C2;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = targeted;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		24326C7B145B84A8466EC6C8 /* Build configuration list for PBXNativeTarget "A7C2Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				34633A550FECB7AF98880298 /* Release */,
+				2CBBC7FF08A09AE473AB2D36 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		92A03FFDEE0FFAB16D793C85 /* Build configuration list for PBXNativeTarget "A7C2" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				03ED552DDFEAC2FF61BA0D3A /* Release */,
+				6ED71BB9F75D36C935D7744C /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		92F85938451FD41AB31C15B1 /* Build configuration list for PBXProject "A7C2" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3CD2765EC9151C3537676714 /* Debug */,
+				39A2F1542A34D6C9642FA9E2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 69339EBCCB67E594B52E0335 /* Project object */;
+}
