@@ -2,6 +2,42 @@ import XCTest
 @testable import A7C2Core
 
 final class CoreTests: XCTestCase {
+    func testOriginalCaptureDateAcceptsPTPAndISOTimeWithoutLosingZone() throws {
+        func metadata(_ date: String) throws -> CameraOriginalMetadata {
+            let object: [String: Any] = ["name": "DSC00001.ARW", "format": 0, "size": 120, "created": date]
+            return try JSONDecoder().decode(CameraOriginalMetadata.self, from: JSONSerialization.data(withJSONObject: object))
+        }
+        let expected = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-11-09T13:30:45Z"))
+        for text in ["20261109T133045Z", "20261109T213045+0800", "2026-11-09T13:30:45Z"] {
+            XCTAssertEqual(try XCTUnwrap(metadata(text).creationDate), expected)
+        }
+        for text in ["20261109T213045.125+0800", "2026-11-09T13:30:45.125Z"] {
+            XCTAssertEqual(try XCTUnwrap(metadata(text).creationDate).timeIntervalSince(expected), 0.125, accuracy: 0.001)
+        }
+        let local = try XCTUnwrap(metadata("20261109T213045").creationDate)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        XCTAssertEqual(calendar.component(.hour, from: local), 21)
+        XCTAssertEqual(calendar.component(.day, from: local), 9)
+        XCTAssertNil(try metadata("invalid").creationDate)
+        XCTAssertNil(try metadata("").creationDate)
+    }
+
+    func testCameraOriginalClassificationSupportsLargeVideoAndRAW() throws {
+        func file(_ name: String, size: UInt64) throws -> CameraMediaFile {
+            let object: [String: Any] = ["key": "1-1", "name": name, "size": size, "format": 0, "created": ""]
+            return try JSONDecoder().decode(CameraMediaFile.self, from: JSONSerialization.data(withJSONObject: object))
+        }
+        let movie = try file("A:/PRIVATE/CLIP/C0001.MP4", size: 5 * 1024 * 1024 * 1024)
+        XCTAssertTrue(movie.isVideo); XCTAssertTrue(movie.downloadable)
+        XCTAssertEqual(movie.filename, "C0001.MP4")
+        let raw = try file("A:\\DCIM\\100MSDCF\\DSC00001.ARW", size: 120 * 1024 * 1024)
+        XCTAssertTrue(raw.isRAW); XCTAssertTrue(raw.isPhoto); XCTAssertTrue(raw.downloadable)
+        XCTAssertEqual(raw.filename, "DSC00001.ARW")
+        XCTAssertFalse(try file("EMPTY.MP4", size: 0).downloadable)
+        XCTAssertFalse(try file("META.XML", size: 100).downloadable)
+    }
+
     func testMachinePresetRoundTripAndDuplicatePropertyRejection() throws {
         var preset = ShootingPreset.defaults[0]
         preset.version = 2; preset.cameraModel = "ILCE-7CM2"

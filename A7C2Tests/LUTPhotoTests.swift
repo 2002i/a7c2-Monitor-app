@@ -6,6 +6,42 @@ import UniformTypeIdentifiers
 @testable import A7C2
 
 final class LUTPhotoTests: XCTestCase {
+    @MainActor func testCameraCaptureSavesOriginalAndLUTAsSeparateAssets() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let oldAutoSave = UserDefaults.standard.object(forKey: "autoSave")
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            if let oldAutoSave { UserDefaults.standard.set(oldAutoSave, forKey: "autoSave") }
+            else { UserDefaults.standard.removeObject(forKey: "autoSave") }
+        }
+        var imported: [Data] = []
+        let library = PhotoLibrary(directory: root.appendingPathComponent("Captures"), importer: { file, video, _ in
+            XCTAssertFalse(video)
+            imported.append(try Data(contentsOf: file))
+            return "asset-\(imported.count)"
+        })
+        let store = CameraStore(library: library)
+        store.autoSave = true
+        let data = try XCTUnwrap(sample().jpegData(compressionQuality: 0.93))
+        let incoming = root.appendingPathComponent("incoming.download")
+        try data.write(to: incoming)
+        let json: [String: Any] = ["name": "DSC01234.JPG", "format": 0x3801, "size": data.count]
+        let metadata = try JSONDecoder().decode(CameraOriginalMetadata.self, from: JSONSerialization.data(withJSONObject: json))
+        let saved = await store.saveCameraOriginal(incoming, metadata: metadata, look: (try cube(red: true), 1))
+        XCTAssertTrue(saved)
+        XCTAssertEqual(library.photos.count, 2)
+        XCTAssertEqual(imported.count, 2)
+        XCTAssertEqual(imported.first, data, "The camera original must be saved before the rendered derivative")
+        let original = try XCTUnwrap(library.photos.first { $0.lutName == nil })
+        let rendered = try XCTUnwrap(library.photos.first { $0.lutName != nil })
+        XCTAssertNotEqual(original.id, rendered.id)
+        XCTAssertNotEqual(original.systemAssetIdentifier, rendered.systemAssetIdentifier)
+        XCTAssertEqual(try Data(contentsOf: library.url(for: original)), data)
+        XCTAssertEqual(try library.exportURL(for: original).lastPathComponent, "DSC01234.JPG")
+        XCTAssertTrue(original.savedToPhotos && rendered.savedToPhotos)
+    }
+
     private func cube(red: Bool = false) throws -> CubeLUT {
         var text = "TITLE \"Test Look\"\nLUT_3D_SIZE 2\n"
         for b in 0...1 { for g in 0...1 { for r in 0...1 { text += red ? "1 0 0\n" : "\(r) \(g) \(b)\n" } } }

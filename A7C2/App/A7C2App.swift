@@ -10,11 +10,12 @@ import SwiftUI
                 .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
                 .onChange(of: scenePhase) {
                     UIApplication.shared.isIdleTimerDisabled = $0 == .active
-                    if $0 != .active, store.recordingPreview { Task { await store.stopPreviewRecording() } }
+                    if $0 != .active, store.recordingPreview || store.startingPreview { Task { await store.stopPreviewRecording() } }
                     if $0 == .active { Task { await store.resumeMonitoring() } }
                 }
                 .task {
                     #if DEBUG
+                    if ProcessInfo.processInfo.arguments.contains("--ui-testing") { store.autoSave = false }
                     if ProcessInfo.processInfo.arguments.contains("--demo") { await store.startDemo() }
                     if ProcessInfo.processInfo.arguments.contains("--sample-lut"),
                        let url = Bundle.main.url(forResource: "WarmLight", withExtension: "cube") { store.importLUT(url) }

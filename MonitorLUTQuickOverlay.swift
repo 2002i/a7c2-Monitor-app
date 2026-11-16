@@ -59,7 +59,7 @@ struct MonitorLUTQuickOverlay: View {
             ZStack(alignment: .bottomTrailing) {
 
                 Image(systemName: "camera.filters")
-                    .font(.system(size: 20, weight: .medium))
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundColor(
                         store.lutEnabled
                             ? Studio.accent
@@ -116,7 +116,7 @@ struct MonitorLUTQuickOverlay: View {
                 active ? Studio.accent : .white.opacity(0.8)
             )
             .frame(maxWidth: .infinity)
-            .frame(height: 34)
+            .frame(height: 30)
             .background(
                 active
                     ? Studio.accent.opacity(0.15)
@@ -134,6 +134,7 @@ struct MonitorLUTQuickOverlay: View {
             }
         }
         .buttonStyle(.plain)
+        .frame(minHeight: 44).contentShape(Rectangle())
         .accessibilityLabel(title)
         .accessibilityAddTraits(active ? .isSelected : [])
     }
@@ -164,13 +165,14 @@ struct MonitorLUTQuickOverlay: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.white.opacity(0.75))
-                        .frame(width: 30, height: 30)
+                        .frame(width: 28, height: 28)
                         .background(
                             .white.opacity(0.08),
                             in: RoundedRectangle(cornerRadius: 8)
                         )
                 }
                 .buttonStyle(.plain)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
                 .accessibilityLabel("关闭 LUT 面板")
             }
 
@@ -250,7 +252,7 @@ struct MonitorLUTQuickOverlay: View {
                 }
 
                 quickPill(
-                    "直出",
+                    "照片",
                     icon: "photo",
                     active: store.bakeLUTIntoPhotos
                 ) {
@@ -268,13 +270,14 @@ struct MonitorLUTQuickOverlay: View {
                     .font(.system(size: 10, weight: .medium))
                     .foregroundColor(Studio.accent)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 34)
+                    .frame(height: 30)
                     .background(
                         Studio.accent.opacity(0.13),
                         in: RoundedRectangle(cornerRadius: 9)
                     )
                 }
                 .buttonStyle(.plain)
+                .frame(minHeight: 44).contentShape(Rectangle())
                 .accessibilityLabel("打开完整滤镜库")
             }
         }
@@ -292,8 +295,9 @@ struct MonitorLUTQuickOverlay: View {
     private func smallButton(_ icon: String, title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon).font(.system(size: 14, weight: .semibold))
-                .frame(width: 44, height: 44)
+                .frame(width: 30, height: 30)
                 .modifier(StudioSelectionSurface(selected: false))
+                .frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).disabled(library.files.isEmpty).accessibilityLabel(title)
     }

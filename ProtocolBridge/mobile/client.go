@@ -22,20 +22,23 @@ import (
 
 // Client is one authenticated command/event session. Close interrupts all IO.
 type Client struct {
-	mu             sync.Mutex
-	c              *ptpip.Client
-	ssh            *ptpip.SSHDialer
-	cancel         context.CancelFunc
-	ctx            context.Context
-	controls       []uint16
-	props          ptpip.SonyProps
-	frame          []byte
-	liveError      string
-	liveCancel     context.CancelFunc
-	liveDone       chan struct{}
-	liveGeneration uint64
-	frameAt        time.Time
-	files          map[string]mediaFile
+	mu                 sync.Mutex
+	c                  *ptpip.Client
+	ssh                *ptpip.SSHDialer
+	cancel             context.CancelFunc
+	ctx                context.Context
+	controls           []uint16
+	props              ptpip.SonyProps
+	frame              []byte
+	liveError          string
+	liveCancel         context.CancelFunc
+	liveDone           chan struct{}
+	liveGeneration     uint64
+	frameAt            time.Time
+	files              map[string]mediaFile
+	transferCancel     context.CancelFunc
+	transferGeneration uint64
+	transferBytes      int64
 }
 
 func NewClient() *Client {
@@ -142,7 +145,11 @@ func (s *Client) session() (*ptpip.Client, context.Context, error) {
 
 func (s *Client) Close() {
 	s.mu.Lock()
-	cancel, lc, c, ssh := s.cancel, s.liveCancel, s.c, s.ssh
+	cancel, lc, tc, c, ssh := s.cancel, s.liveCancel, s.transferCancel, s.c, s.ssh
+	s.transferCancel = nil
+	s.transferGeneration++
+	s.transferBytes = 0
+	s.files = make(map[string]mediaFile)
 	s.cancel = nil
 	s.liveCancel = nil
 	s.liveGeneration++
@@ -155,6 +162,9 @@ func (s *Client) Close() {
 	s.mu.Unlock()
 	if cancel != nil {
 		cancel()
+	}
+	if tc != nil {
+		tc()
 	}
 	if lc != nil {
 		lc()
@@ -295,28 +305,38 @@ func (s *Client) SetProperty(code int, value int64) error {
 // Capture refuses stale queued images. The caller can download them explicitly.
 // The shutter may have fired if a later transfer step fails; never auto-retry it.
 func (s *Client) Capture() ([]byte, error) {
-	c, root, err := s.session()
+	c, root, _, finish, err := s.beginTransfer()
 	if err != nil {
 		return nil, err
 	}
-	s.mu.Lock()
-	supported := slices.Contains(s.controls, uint16(ptpip.SonyCtlShutterFull))
-	s.mu.Unlock()
-	if !supported {
-		return nil, errors.New("相机未报告遥控快门能力")
-	}
+	defer finish()
 	ctx, cancel := context.WithTimeout(root, 90*time.Second)
 	defer cancel()
-	ready, _, err := capturedPending(ctx, c)
-	if err != nil {
+	if err := s.triggerCapture(ctx, c); err != nil {
 		return nil, err
 	}
+	return receiveImage(ctx, c)
+}
+
+// Both byte-buffer and file APIs call this exactly once. Never retry a shutter
+// after a later transfer failure; an existing queue is always downloaded first.
+func (s *Client) triggerCapture(ctx context.Context, c *ptpip.Client) error {
+	s.mu.Lock()
+	supported := s.c == c && slices.Contains(s.controls, uint16(ptpip.SonyCtlShutterFull))
+	s.mu.Unlock()
+	if !supported {
+		return errors.New("相机未报告遥控快门能力")
+	}
+	ready, _, err := capturedPending(ctx, c)
+	if err != nil {
+		return err
+	}
 	if ready {
-		return nil, errors.New("相机有待传照片，请先点“同步待传照片”，避免将旧照片当作新拍摄")
+		return errors.New("相机有待传照片，请先点“同步待传照片”，避免将旧照片当作新拍摄")
 	}
 	ps, err := c.SonyGetProps(ctx, false)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	var destination *ptpip.SonyProp
 	for i := range ps {
@@ -326,37 +346,39 @@ func (s *Client) Capture() ([]byte, error) {
 		}
 	}
 	if destination == nil || destination.Current.Int&1 == 0 {
-		return nil, errors.New("请在相机参数中将照片保存位置设为手机或相机与手机")
+		return errors.New("请在相机参数中将照片保存位置设为手机或相机与手机")
 	}
 	if err = c.SonyCapture(ctx, true); err != nil {
-		return nil, fmt.Errorf("快门命令失败，勿自动重复拍摄: %w", err)
+		return fmt.Errorf("快门命令失败，勿自动重复拍摄: %w", err)
 	}
 	for {
 		ready, _, err = capturedPending(ctx, c)
 		if err != nil {
-			return nil, fmt.Errorf("快门已发送，照片检测失败: %w", err)
+			return fmt.Errorf("快门已发送，照片检测失败: %w", err)
 		}
 		if ready {
 			break
 		}
 		select {
 		case <-ctx.Done():
-			return nil, errors.New("快门已发送，等待照片超时；请检查机身，勿重复触发")
+			return errors.New("快门已发送，等待照片超时；请检查机身，勿重复触发")
 		case <-time.After(250 * time.Millisecond):
 		}
 	}
-	return receiveImage(ctx, c)
+	return nil
 }
+
 func (s *Client) DownloadPending() ([]byte, error) {
-	c, root, e := s.session()
-	if e != nil {
-		return nil, e
+	c, root, _, finish, err := s.beginTransfer()
+	if err != nil {
+		return nil, err
 	}
+	defer finish()
 	ctx, cancel := context.WithTimeout(root, 90*time.Second)
 	defer cancel()
-	ready, _, e := capturedPending(ctx, c)
-	if e != nil {
-		return nil, e
+	ready, _, err := capturedPending(ctx, c)
+	if err != nil {
+		return nil, err
 	}
 	if !ready {
 		return nil, errors.New("没有待传照片")

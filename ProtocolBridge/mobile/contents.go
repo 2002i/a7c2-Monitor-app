@@ -16,6 +16,8 @@ type mediaFile struct {
 	Size      uint64 `json:"size"`
 	Format    uint32 `json:"format"`
 	Created   string `json:"created"`
+	HasVideo  bool   `json:"hasVideo,omitempty"`
+	HasAudio  bool   `json:"hasAudio,omitempty"`
 }
 
 // Contents reads at most one page (100 shots) from slot 1, without locking the
@@ -47,7 +49,7 @@ func (s *Client) Contents(after int64) (string, error) {
 	next := int64(0)
 	for _, content := range contents {
 		for _, f := range content.Files {
-			files = append(files, mediaFile{fmt.Sprintf("%d-%d", content.ID, f.ID), content.ID, f.ID, f.Path, f.Size, f.Format, content.CreatedUTC.Format(time.RFC3339)})
+			files = append(files, mediaFile{Key: fmt.Sprintf("%d-%d", content.ID, f.ID), ContentID: content.ID, FileID: f.ID, Name: f.Path, Size: f.Size, Format: f.Format, Created: content.CreatedUTC.Format(time.RFC3339), HasVideo: f.HasVideo, HasAudio: f.HasAudio})
 		}
 	}
 	if len(contents) == 100 {
@@ -57,6 +59,10 @@ func (s *Client) Contents(after int64) (string, error) {
 		}
 	}
 	s.mu.Lock()
+	if s.c != c || s.ctx != root {
+		s.mu.Unlock()
+		return "", errors.New("相机会话已改变，请重新读取列表")
+	}
 	if after == 0 {
 		s.files = make(map[string]mediaFile)
 	}
@@ -68,10 +74,11 @@ func (s *Client) Contents(after int64) (string, error) {
 	return string(b), e
 }
 func (s *Client) DownloadContent(key string) ([]byte, error) {
-	c, root, e := s.session()
+	c, root, _, finish, e := s.beginTransfer()
 	if e != nil {
 		return nil, e
 	}
+	defer finish()
 	s.mu.Lock()
 	file, ok := s.files[key]
 	s.mu.Unlock()

@@ -32,6 +32,7 @@ final class LUTLibrary: ObservableObject {
         do {
             try fileManager.createDirectory(at: self.directory, withIntermediateDirectories: true)
             try installBundledExamplesIfNeeded()
+            try installStudioLooksIfNeeded()
             try reload()
         } catch {
             // The view will display the concrete error on a subsequent reload/import.
@@ -53,6 +54,19 @@ final class LUTLibrary: ObservableObject {
             return StoredLUT(filename: url.lastPathComponent, url: url,
                              byteCount: Int64(props.fileSize ?? 0))
         }.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
+
+    /// A separate one-time marker adds the new looks to existing installations,
+    /// without resurrecting a look the user subsequently deletes.
+    private func installStudioLooksIfNeeded() throws {
+        let marker = directory.appendingPathComponent(".studio-looks-v1-installed")
+        guard !fileManager.fileExists(atPath: marker.path) else { return }
+        let names: Set<String> = ["电影暖", "电影冷", "日系清新", "暖金", "经典黑白"]
+        for source in bundledExamples where names.contains(source.deletingPathExtension().lastPathComponent) {
+            let target = directory.appendingPathComponent(source.lastPathComponent)
+            if !fileManager.fileExists(atPath: target.path) { try fileManager.copyItem(at: source, to: target) }
+        }
+        try Data("1".utf8).write(to: marker, options: .atomic)
     }
 
     /// Copies the picked file into the sandbox: the original provider URL need not stay valid.

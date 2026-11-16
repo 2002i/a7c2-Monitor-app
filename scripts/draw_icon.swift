@@ -4,7 +4,9 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
 let directory = root.appendingPathComponent("A7C2/Resources/Assets.xcassets/AppIcon.appiconset")
 let specifications: [(String, String, Int)] = [
     ("20x20", "2x", 40), ("20x20", "3x", 60), ("29x29", "2x", 58), ("29x29", "3x", 87),
-    ("40x40", "2x", 80), ("40x40", "3x", 120), ("60x60", "2x", 120), ("60x60", "3x", 180), ("1024x1024", "1x", 1024)
+    ("40x40", "2x", 80), ("40x40", "3x", 120), ("60x60", "2x", 120), ("60x60", "3x", 180), ("1024x1024", "1x", 1024),
+    ("20x20", "1x", 20), ("20x20", "2x", 40), ("29x29", "1x", 29), ("29x29", "2x", 58),
+    ("40x40", "1x", 40), ("40x40", "2x", 80), ("76x76", "1x", 76), ("76x76", "2x", 152), ("83.5x83.5", "2x", 167)
 ]
 var entries: [[String: String]] = []
 for (index, spec) in specifications.enumerated() {
@@ -26,7 +28,7 @@ for (index, spec) in specifications.enumerated() {
     let bitmap = NSBitmapImageRep(data: image.tiffRepresentation!)!
     let file = "icon-\(index).png"
     try bitmap.representation(using: .png, properties: [:])!.write(to: directory.appendingPathComponent(file))
-    entries.append(["idiom": index == 8 ? "ios-marketing" : "iphone", "size": spec.0, "scale": spec.1, "filename": file])
+    entries.append(["idiom": index == 8 ? "ios-marketing" : (index > 8 ? "ipad" : "iphone"), "size": spec.0, "scale": spec.1, "filename": file])
 }
 let info: [String: Any] = ["author": "xcode", "version": 1]
 let manifest: [String: Any] = ["images": entries, "info": info]

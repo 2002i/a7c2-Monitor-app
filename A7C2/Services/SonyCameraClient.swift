@@ -29,6 +29,8 @@ private final class CameraBridgeHandle: @unchecked Sendable {
     private var previewCooldownUntil = Date.distantPast
     private var recoveryTask: Task<Void, Never>?
     private var lastRecoveryAt = Date.distantPast
+    private var originalTransferID: UUID?
+    private var originalTransferCancelled = false
     init(host: String, user: String, password: String, fingerprint: String) {
         self.host = host; self.user = user; self.password = password; self.fingerprint = fingerprint
     }
@@ -96,7 +98,7 @@ private final class CameraBridgeHandle: @unchecked Sendable {
     }
 
     func restartLiveView() async throws {
-        guard !streamPaused else { throw CameraError.unsupported("相机正在拍摄或恢复，请稍后再试。") }
+        guard !streamPaused else { throw CameraError.unsupported("相机正在拍摄或传输中，请稍后恢复监看。") }
         streamPaused = true
         defer {
             streamPaused = false
@@ -230,6 +232,77 @@ private final class CameraBridgeHandle: @unchecked Sendable {
     func downloadContent(key: String) async throws -> Data {
         let bridge = handle
         return try await Task.detached { try bridge.value.downloadContent(key) }.value
+    }
+
+    var transferProgress: Int64 { handle.value.transferProgress() }
+    func cancelTransfer() {
+        guard originalTransferID != nil else { return }
+        originalTransferCancelled = true
+        handle.value.cancelTransfer()
+    }
+
+    func downloadContent(file: CameraMediaFile, to destination: URL) async throws {
+        let bridge = handle
+        try await originalTransfer {
+            try bridge.value.downloadContent(toFile: file.key, destination: destination.path)
+        }
+    }
+
+    func captureOriginal(to destination: URL) async throws -> CameraOriginalMetadata {
+        let bridge = handle
+        let text: String = try await originalTransfer {
+            var error: NSError?
+            let json = bridge.value.capture(toFile: destination.path, error: &error)
+            if let error { throw error }
+            return json
+        }
+        return try JSONDecoder().decode(CameraOriginalMetadata.self, from: Data(text.utf8))
+    }
+
+    func downloadPendingOriginal(to destination: URL) async throws -> CameraOriginalMetadata {
+        let bridge = handle
+        let text: String = try await originalTransfer {
+            var error: NSError?
+            let json = bridge.value.downloadPending(toFile: destination.path, error: &error)
+            if let error { throw error }
+            return json
+        }
+        return try JSONDecoder().decode(CameraOriginalMetadata.self, from: Data(text.utf8))
+    }
+
+    private func originalTransfer<T: Sendable>(_ operation: @escaping @Sendable () throws -> T) async throws -> T {
+        guard !streamPaused else { throw CameraError.unsupported("相机已有拍摄或传输操作进行中") }
+        try Task.checkCancellation()
+        let operationID = UUID()
+        originalTransferID = operationID
+        originalTransferCancelled = false
+        streamPaused = true
+        defer {
+            originalTransferID = nil
+            streamPaused = false
+            previewCooldownUntil = Date().addingTimeInterval(1.2)
+            consecutiveLiveErrors = 0
+        }
+        try await waitForFrameReader()
+        guard !originalTransferCancelled else { throw CancellationError() }
+        let bridge = handle
+        let task = Task.detached(priority: .userInitiated) { try Task.checkCancellation(); return try operation() }
+        // A cancel can arrive just before Go registers its transfer. Keep forwarding
+        // that same operation's cancellation until the blocking call has returned.
+        let cancellationWatcher = Task {
+            while !Task.isCancelled, originalTransferID == operationID {
+                if originalTransferCancelled { task.cancel(); bridge.value.cancelTransfer() }
+                do { try await Task.sleep(nanoseconds: 50_000_000) } catch { return }
+            }
+        }
+        defer { cancellationWatcher.cancel() }
+        return try await withTaskCancellationHandler(operation: { try await task.value }, onCancel: {
+            task.cancel()
+            bridge.value.cancelTransfer()
+            Task { @MainActor [weak self] in
+                if self?.originalTransferID == operationID { self?.originalTransferCancelled = true }
+            }
+        })
     }
     func focus(x: Int, y: Int) async throws { let bridge = handle; try await Task.detached { try bridge.value.touch(x, y: y) }.value }
 

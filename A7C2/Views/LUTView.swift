@@ -15,6 +15,7 @@ struct LUTView: View {
     @State private var errorText: String?
     @State private var deleting: StoredLUT?
     @State private var statusText = ""
+    @State private var developing = false
 
     private var selectedLUT: StoredLUT? {
         library.files.first { $0.filename == selectedFilename }
@@ -37,7 +38,7 @@ struct LUTView: View {
             StudioPageHeader(title: "LUT 滤镜", subtitle: "选择色彩风格，实时查看效果", icon: "camera.filters", onDone: close)
             GeometryReader { geometry in
                 if geometry.size.width >= 620 {
-                    HStack(alignment: .top, spacing: 16) {
+                    HStack(alignment: .top, spacing: 12) {
                         previewPanel.frame(maxWidth: .infinity, maxHeight: .infinity)
                         ScrollView {
                             libraryPanel
@@ -60,6 +61,7 @@ struct LUTView: View {
         .preferredColorScheme(.dark)
         .tint(Studio.accent)
         .onAppear { reloadAndRestore() }
+        .fullScreenCover(isPresented: $developing) { PhotoDevelopView(library: store.library) }
         .onChange(of: store.lutEnabled) { enabled in
             if !enabled { compareOriginal = false }
         }
@@ -136,7 +138,7 @@ struct LUTView: View {
             .padding(10)
             .background(Studio.panel)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .studioCard()
     }
 
@@ -152,11 +154,22 @@ struct LUTView: View {
     }
 
     private var libraryPanel: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
+            Button { developing = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "slider.horizontal.3").foregroundColor(Studio.accent)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("用原片调色").font(.system(size: 14, weight: .semibold))
+                        Text("离线选 LUT、调色并导出文件").font(.system(size: 11)).foregroundColor(Studio.muted)
+                    }
+                    Spacer()
+                    Image(systemName: "arrow.up.right").foregroundColor(Studio.accent)
+                }.padding(12).studioCard()
+            }.buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Label("我的滤镜", systemImage: "square.grid.2x2")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                     Spacer()
                     Text("\(library.files.count)").font(.system(size: 13, design: .monospaced))
                         .foregroundColor(Studio.muted)
@@ -167,11 +180,7 @@ struct LUTView: View {
                 }
                 Button { importing = true } label: {
                     Label("导入 .cube 滤镜", systemImage: "plus")
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundColor(Studio.background)
-                        .background(Studio.accent, in: RoundedRectangle(cornerRadius: 12))
-                }.buttonStyle(.plain)
+                }.buttonStyle(StudioCompactButtonStyle(prominent: true))
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundColor(Studio.muted)
                     TextField("搜索滤镜名称", text: $searchText)
@@ -199,8 +208,8 @@ struct LUTView: View {
                     }
                 }
             }
-            .padding(16).studioCard()
-            gradingControls.padding(16).studioCard()
+            .padding(12).studioCard()
+            gradingControls.padding(12).studioCard()
             if !statusText.isEmpty {
                 Label(statusText, systemImage: "checkmark.circle")
                     .font(.system(size: 13)).foregroundColor(Studio.muted)
@@ -219,7 +228,7 @@ struct LUTView: View {
                 Spacer()
                 if !store.lutEnabled { Image(systemName: "checkmark.circle.fill").foregroundColor(Studio.accent) }
             }
-            .padding(.horizontal, 12).frame(minHeight: 48)
+            .padding(.horizontal, 12).frame(minHeight: 44)
             .modifier(StudioSelectionSurface(selected: !store.lutEnabled))
         }
         .buttonStyle(.plain)
@@ -241,14 +250,14 @@ struct LUTView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.leading, 12).padding(.vertical, 10)
-                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(active ? [.isSelected] : [])
             Button { deleting = item } label: {
                 Image(systemName: "trash").font(.system(size: 14)).foregroundColor(Studio.muted)
-                    .frame(width: 44, height: 56)
+                    .frame(width: 44, height: 48)
             }
             .buttonStyle(.plain).accessibilityLabel("删除滤镜 \(item.displayName)")
         }
@@ -261,7 +270,7 @@ struct LUTView: View {
 
     private var gradingControls: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("色彩设置", systemImage: "slider.horizontal.3").font(.system(size: 16, weight: .semibold))
+            Label("色彩设置", systemImage: "slider.horizontal.3").font(.system(size: 14, weight: .semibold))
             Toggle("启用当前滤镜", isOn: Binding(
                 get: { store.lutEnabled },
                 set: { enabled in
@@ -287,7 +296,12 @@ struct LUTView: View {
             }
             Divider()
             Toggle("照片滤镜直出", isOn: $store.bakeLUTIntoPhotos)
-            Text(store.bakeLUTIntoPhotos ? "拍摄时将滤镜应用到全尺寸照片，原片仍保留在 App。" : "滤镜仅用于监看预览，照片保存为原始色彩。")
+            Text(store.bakeLUTIntoPhotos ? "机身原文件独立保存，另生成 LUT 成片；开启自动保存时两者分别存入系统相册。RAW 保持原文件，不生成 LUT 成片。" : "照片按机身传送的原文件保存，不应用滤镜。")
+                .font(.system(size: 12)).foregroundColor(Studio.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Toggle("视频滤镜直出", isOn: $store.bakeLUTIntoVideos)
+                .disabled(store.startingPreview || store.recordingPreview || store.finishingPreview)
+            Text("开录时固定当前 LUT 与强度，监看视频不包含声音或辅助线。开启自动保存后，停止录制会存入系统相册。")
                 .font(.system(size: 12)).foregroundColor(Studio.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }

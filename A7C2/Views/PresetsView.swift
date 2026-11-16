@@ -8,26 +8,41 @@ struct PresetsView: View {
     @State private var name = ""
     @State private var sharing: ShareItem?
     @State private var deleting: ShootingPreset?
+    @State private var applying = false
     var body: some View {
         VStack(spacing: 0) {
-            SheetHeader(title: "我的拍摄预设")
+            StudioPageHeader(title: "拍摄预设", subtitle: "保存你的曝光与色彩习惯", icon: "square.stack")
             HStack {
                 TextField("为当前参数命名", text: $name).textFieldStyle(.roundedBorder)
-                Button("保存当前参数") { store.addPreset(name: name); name = "" }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Button { importing = true } label: { Label("导入 JSON", systemImage: "square.and.arrow.down") }
-            }.font(.subheadline).tint(Studio.accent).padding(.horizontal, 24).padding(.vertical, 12)
+                Button("保存参数") {
+                    let count = store.presets.count
+                    store.addPreset(name: name)
+                    if store.presets.count > count { name = "" }
+                }.buttonStyle(StudioCompactButtonStyle(prominent: true))
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || applying)
+                Button { importing = true } label: { Label("导入", systemImage: "square.and.arrow.down") }
+                    .buttonStyle(StudioCompactButtonStyle()).disabled(applying)
+                    .accessibilityLabel("导入预设 JSON")
+            }.font(.system(size: 13)).tint(Studio.accent).padding(.horizontal, 16).padding(.vertical, 6)
             List {
                 ForEach(store.presets) { preset in
-                    HStack(spacing: 14) {
+                    HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 5) {
-                            Text(preset.name).font(.headline)
+                            Text(preset.name).font(.system(size: 14, weight: .semibold))
                             Text("\(preset.settings.shutter)  ·  \(preset.settings.aperture)  ·  ISO \(preset.settings.iso)  ·  \(preset.settings.whiteBalance)")
                                 .font(.system(size: 11, design: .monospaced)).foregroundColor(Studio.muted)
                         }
                         Spacer()
                         Button("应用") {
-                            Task { await store.applyPreset(preset); if store.selectedPresetID == preset.id { dismiss() } }
-                        }.buttonStyle(.bordered).tint(Studio.accent).disabled(!store.canEdit)
+                            guard !applying, store.canEdit else { return }
+                            applying = true
+                            Task {
+                                defer { applying = false }
+                                store.message = nil
+                                await store.applyPreset(preset)
+                                if store.message == nil, store.selectedPresetID == preset.id { dismiss() }
+                            }
+                        }.buttonStyle(StudioCompactButtonStyle()).tint(Studio.accent).disabled(!store.canEdit || applying)
                         Button {
                             do { sharing = ShareItem(url: try store.exportPreset(preset)) }
                             catch { store.message = error.localizedDescription }

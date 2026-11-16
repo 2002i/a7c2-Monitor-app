@@ -23,21 +23,23 @@ import (
 
 // Options control the fake camera.
 type Options struct {
-	Dir          string
-	Sony         bool   // advertise and accept the Sony SDIO operations
-	RefuseInit   bool   // answer InitCommandRequest with InitFail (auth required)
-	NoPartial    bool   // do not support GetPartialObject
-	DropAfter    int64  // close the command connection once after serving this many object bytes (0 = never)
-	ChunkSize    int    // data packet size (default 64 KiB)
-	DateSuffix   string // appended to capture dates, e.g. "Z" or "+0200"; empty = no zone
-	A6700        bool   // emulate a6700 remote mode (implies Sony): storage ops fail until 0x9212(2,1,0); no GetPartialObject; 0x9211 instead; empty ModificationDate
-	IgnoreAfter  bool   // 0x923C always returns the first page (broken paging cursor)
-	NoRemote     bool   // A6700 without 0x923B-0x923D (legacy cameras: only ContentsTransfer mode)
-	CardBusy     bool   // 0x923B-0x923E answer OperationNotSupported (camera refuses card access right now)
-	Model        string // default "ILCE-6700"
-	SerialNumber string
-	Props        []ptpip.SonyProp // Sony extended properties (0x9209); default: a few small ones
-	FailControl  uint16           // 0x9207 for this code answers GeneralError when the value is 2 (pressed)
+	Dir            string
+	Sony           bool   // advertise and accept the Sony SDIO operations
+	RefuseInit     bool   // answer InitCommandRequest with InitFail (auth required)
+	NoPartial      bool   // do not support GetPartialObject
+	DropAfter      int64  // close the command connection once after serving this many object bytes (0 = never)
+	ChunkSize      int    // data packet size (default 64 KiB)
+	DateSuffix     string // appended to capture dates, e.g. "Z" or "+0200"; empty = no zone
+	A6700          bool   // emulate a6700 remote mode (implies Sony): storage ops fail until 0x9212(2,1,0); no GetPartialObject; 0x9211 instead; empty ModificationDate
+	IgnoreAfter    bool   // 0x923C always returns the first page (broken paging cursor)
+	NoRemote       bool   // A6700 without 0x923B-0x923D (legacy cameras: only ContentsTransfer mode)
+	CardBusy       bool   // 0x923B-0x923E answer OperationNotSupported (camera refuses card access right now)
+	Model          string // default "ILCE-6700"
+	SerialNumber   string
+	Props          []ptpip.SonyProp // Sony extended properties (0x9209); default: a few small ones
+	CapturedName   string           // optional queued original filename
+	CapturedFormat uint16           // optional queued original format
+	FailControl    uint16           // 0x9207 for this code answers GeneralError when the value is 2 (pressed)
 }
 
 // Server is a running fake camera.
@@ -815,7 +817,14 @@ func (s *Server) op(sess *session, op uint16, params []uint32) (uint16, []uint32
 			}
 			img := s.captured[0]
 			if op == ptpip.OpGetObjectInfo {
-				return ptpip.RespOK, nil, ptpip.EncodeObjectInfo(&ptpip.ObjectInfo{Filename: "DSC00001.JPG", ObjectFormat: 0x3801, CompressedSize: uint32(len(img))}), nil
+				name, format := s.opts.CapturedName, s.opts.CapturedFormat
+				if name == "" {
+					name = "DSC00001.JPG"
+				}
+				if format == 0 {
+					format = 0x3801
+				}
+				return ptpip.RespOK, nil, ptpip.EncodeObjectInfo(&ptpip.ObjectInfo{Filename: name, ObjectFormat: format, CompressedSize: uint32(len(img))}), nil
 			}
 			s.captured = s.captured[1:]
 			return ptpip.RespOK, nil, img, nil

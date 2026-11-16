@@ -12,9 +12,18 @@
     <key>UILaunchScreen</key><dict/>
     <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
     <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+    <key>UIRequiresFullScreen</key><true/>
+    <key>UISupportedInterfaceOrientations~ipad</key><array><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
     <key>UIUserInterfaceStyle</key><string>Dark</string>
     <key>NSLocalNetworkUsageDescription</key><string>A7C2 需要在 Wi-Fi 内检测并连接你的 Sony 相机。</string>
     <key>NSBluetoothAlwaysUsageDescription</key><string>发现并配对你的 Sony 相机，读取经机身授权的 Wi-Fi 信息以帮助建立相机连接。</string>
+    <key>NSPhotoLibraryUsageDescription</key><string>确认 A7C2 保存的照片与视频状态，并在你选择时删除这些系统相册副本。</string>
     <key>NSPhotoLibraryAddUsageDescription</key><string>将你在 A7C2 中拍摄或下载的照片保存到手机相册。</string>
     <key>LSSupportsOpeningDocumentsInPlace</key><true/>
+    <key>UTExportedTypeDeclarations</key><array><dict>
+        <key>UTTypeIdentifier</key><string>com.dong.a7c2.look</string>
+        <key>UTTypeDescription</key><string>A7C2 调色模板</string>
+        <key>UTTypeConformsTo</key><array><string>com.apple.package</string></array>
+        <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>a7look</string></array></dict>
+    </dict></array>
 </dict></plist>

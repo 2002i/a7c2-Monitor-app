@@ -2,9 +2,11 @@ import SwiftUI
 
 struct AssistToolsView: View {
     @EnvironmentObject private var store: CameraStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var showingGallery = false
     var body: some View {
         VStack(spacing: 0) {
-            SheetHeader(title: "监看工具")
+            StudioPageHeader(title: "监看工具", subtitle: "示波器、对焦与曝光辅助", icon: "waveform.path")
             Form {
                 Section(header: Text("曝光与对焦辅助"), footer: Text("分析手机收到的预览图像，数值会受相机图像处理和 LUT 影响。峰值显示的是图像边缘，不代表相机已合焦。")) {
                     Toggle("亮度直方图", isOn: $store.monitorOptions.histogram)
@@ -26,15 +28,38 @@ struct AssistToolsView: View {
                     Toggle("垂直翻转", isOn: $store.monitorOptions.flip)
                 }
                 Section(header: Text("拍摄")) {
-                    Button(store.recordingPreview ? "停止并保存监看视频" : "录制手机监看（无声）") {
-                        Task { if store.recordingPreview { await store.stopPreviewRecording() } else { await store.startPreviewRecording() } }
-                    }.disabled(store.finishingPreview || (!store.recordingPreview && store.frame == nil))
-                    Text("录制手机接收到的原始预览帧，不含声音、LUT 或辅助叠加；与相机内部录像是两个独立操作。").font(.footnote).foregroundColor(Studio.muted)
+                    Toggle("监看视频使用 LUT 直出", isOn: $store.bakeLUTIntoVideos)
+                        .disabled(store.startingPreview || store.recordingPreview || store.finishingPreview)
+                    Button {
+                        Task {
+                            if store.recordingPreview || store.startingPreview { await store.stopPreviewRecording() }
+                            else { await store.startPreviewRecording() }
+                        }
+                    } label: {
+                        HStack(spacing: 10) {
+                            if store.startingPreview || store.finishingPreview { ProgressView() }
+                            else { Image(systemName: store.recordingPreview ? "stop.circle.fill" : "record.circle") }
+                            Text(store.startingPreview ? "取消开始录制" : (store.finishingPreview ? "正在保存视频…" : (store.recordingPreview ? "停止并保存监看视频" : "录制手机监看（无声）")))
+                        }.frame(minHeight: 44)
+                    }
+                    .tint(store.recordingPreview ? .red : Studio.accent)
+                    .disabled(store.finishingPreview || (!store.recordingPreview && !store.startingPreview && store.frame == nil))
+                    Text("开启直出并启用 LUT 后，按开录时的滤镜与强度录制。视频最长边不超过 1280，无声，不含辅助叠加；这是手机监看录制，与相机内部录像独立。").font(.footnote).foregroundColor(Studio.muted)
+                    Toggle("录制结束后自动保存系统相册", isOn: $store.autoSave)
+                    Text(store.notice).font(.footnote).foregroundColor(Studio.accent)
+                    Button { showingGallery = true } label: {
+                        Label("查看已保存照片与视频", systemImage: "photo.on.rectangle").frame(minHeight: 44)
+                    }.disabled(store.startingPreview || store.recordingPreview || store.finishingPreview)
                     Picker("快门倒计时", selection: $store.shutterDelay) { Text("关闭").tag(0); Text("2 秒").tag(2); Text("5 秒").tag(5); Text("10 秒").tag(10) }
-                    Button("锁定触控") { store.monitorOptions.locked = true }.tint(Studio.accent)
+                    Button("锁定触控并返回监看") {
+                        store.monitorOptions.locked = true
+                        dismiss()
+                    }.tint(Studio.accent).frame(minHeight: 44)
+                        .accessibilityIdentifier("monitor.lock")
                 }
-            }.tint(Studio.accent)
+            }.studioForm().font(.system(size: 13)).tint(Studio.accent)
         }.background(Studio.background).onChange(of: store.monitorOptions) { _ in store.updatePreview() }
+            .sheet(isPresented: $showingGallery) { GalleryView(library: store.library).environmentObject(store) }
     }
 }
 

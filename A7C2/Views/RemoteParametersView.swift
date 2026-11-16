@@ -13,7 +13,7 @@ struct RemoteParametersView: View {
             GeometryReader { geometry in
                 ScrollView {
                     if geometry.size.width > 650 {
-                        HStack(alignment: .top, spacing: 18) {
+                        HStack(alignment: .top, spacing: 12) {
                             lensPanel.frame(width: max(280, geometry.size.width * 0.40))
                             cameraPanel.frame(maxWidth: .infinity)
                         }.padding(16)
@@ -26,13 +26,13 @@ struct RemoteParametersView: View {
             .sheet(item: $selecting) { property in
                 parameterChoices(code: property.code)
             }
-            .alert("操作提示", isPresented: Binding(get: { store.message != nil }, set: { if !$0 { store.message = nil } })) {
+            .alert("操作提示", isPresented: Binding(get: { store.message != nil && selecting == nil }, set: { if !$0 { store.message = nil } })) {
                 Button("知道了", role: .cancel) { store.message = nil }
             } message: { Text(store.message ?? "") }
     }
 
     private var lensPanel: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "camera.aperture").font(.title2).foregroundColor(Studio.accent)
                 VStack(alignment: .leading, spacing: 4) {
@@ -77,7 +77,7 @@ struct RemoteParametersView: View {
                 Text("腾龙 25–200mm F2.8–5.6").font(.subheadline.weight(.medium))
                 Text("你的镜头配置参考；并非自动识别结果。光圈选项以机身当前允许值为准，变焦后自动刷新。焦距由镜头变焦环调整。").font(.caption).foregroundColor(Studio.muted).fixedSize(horizontal: false, vertical: true)
             }
-        }.padding(16).studioCard()
+        }.padding(12).studioCard()
     }
 
     private func lensMetric(_ title: String, value: String) -> some View {
@@ -96,7 +96,7 @@ struct RemoteParametersView: View {
                 }
                 ForEach(otherProperties) { property in parameterRow(property) }
                 Text("可调选项来自机身；修改后读取并核对结果。").font(.caption).foregroundColor(Studio.muted)
-            }.padding(16).studioCard()
+            }.padding(12).studioCard()
             if store.isConnected {
                 VStack(alignment: .leading, spacing: 12) {
                     StudioSectionTitle(title: "拍摄与传输", icon: "arrow.down.to.line")
@@ -109,13 +109,12 @@ struct RemoteParametersView: View {
                     }
                     Button { Task { await store.syncPending() } } label: {
                         Label("同步一张待传照片", systemImage: "arrow.down.to.line")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }.buttonStyle(.bordered).disabled(store.busy)
+                    }.buttonStyle(StudioCompactButtonStyle()).disabled(store.busy)
                     if store.sessionInfo?.movie == true {
                         Button("切换相机录像") { Task { await store.toggleMovie() } }.frame(minHeight: 44).disabled(store.busy)
                     }
-                    Text("保存位置选择“相机与手机”，可同时保留存储卡副本。同步支持 JPEG / HEIF。").font(.caption).foregroundColor(Studio.muted)
-                }.padding(16).studioCard()
+                    Text("选择“相机与手机”与“原尺寸”传输，保留存储卡副本。接收机身提供的 JPEG / HEIF / RAW 原文件；RAW＋JPEG 的后续文件由自动接收继续同步。").font(.caption).foregroundColor(Studio.muted)
+                }.padding(12).studioCard()
             }
         }
     }
@@ -156,7 +155,7 @@ struct RemoteParametersView: View {
                                     HStack(spacing: 6) {
                                         Text(property.label(value)).font(.system(size: 14, weight: .medium))
                                         if value == property.current { Image(systemName: "checkmark").font(.caption) }
-                                    }.frame(maxWidth: .infinity, minHeight: 48).padding(.horizontal, 8)
+                                    }.frame(maxWidth: .infinity, minHeight: 44).padding(.horizontal, 8)
                                         .foregroundColor(value == property.current ? Studio.accent : .white)
                                         .modifier(StudioSelectionSurface(selected: value == property.current))
                                 }.buttonStyle(.plain).disabled(store.busy || !property.writable)
@@ -166,9 +165,9 @@ struct RemoteParametersView: View {
                         if let message = store.message {
                             Label(message, systemImage: "exclamationmark.circle").font(.footnote).foregroundColor(Studio.accent)
                         }
-                    }.padding(16).studioCard().padding(16)
+                    }.padding(12).studioCard().padding(16)
                 } else {
-                    Text("相机已断开，重新连接后可继续调整。").foregroundColor(Studio.muted).padding(24)
+                    Text("相机已断开，重新连接后可继续调整。").foregroundColor(Studio.muted).padding(16)
                 }
             }
         }.background(Studio.background).preferredColorScheme(.dark).tint(Studio.accent)

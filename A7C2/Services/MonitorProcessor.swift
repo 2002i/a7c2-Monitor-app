@@ -20,6 +20,7 @@ struct MonitorOptions: Equatable {
 struct MonitorAnalysis {
     var overlay: UIImage?
     var histogram: [Double] = []
+    var rgbHistogram: [[Double]] = []
     var waveform: UIImage?
     var vectorscope: UIImage?
 }
@@ -39,6 +40,7 @@ actor MonitorProcessor {
         }
         guard drew else { return MonitorAnalysis() }
         var hist = [Double](repeating: 0, count: 64)
+        var rgbHist = Array(repeating: [Double](repeating: 0, count: 64), count: 3)
         var luminance = [Double](repeating: 0, count: width * height)
         var overlay = [UInt8](repeating: 0, count: width * height * 4)
         var wave = [UInt8](repeating: 0, count: width * 96 * 4)
@@ -50,6 +52,7 @@ actor MonitorProcessor {
                 let l = 0.2126 * r + 0.7152 * g + 0.0722 * b
                 luminance[y * width + x] = l
                 hist[min(63, Int(l * 63))] += 1
+                if options.histogram { rgbHist[0][min(63,Int(r*63))] += 1; rgbHist[1][min(63,Int(g*63))] += 1; rgbHist[2][min(63,Int(b*63))] += 1 }
                 if options.waveform {
                     let wy = max(0, min(95, Int((1 - l) * 95))), wp = (wy * width + x) * 4
                     wave[wp] = 100; wave[wp+1] = 220; wave[wp+2] = 155; wave[wp+3] = UInt8(min(255, Int(wave[wp+3]) + 24))
@@ -58,7 +61,7 @@ actor MonitorProcessor {
                     let u = (b - l) * 0.54, v = (r - l) * 0.635
                     let vx = max(0, min(127, Int(64 + u * 110))), vy = max(0, min(127, Int(64 - v * 110)))
                     let vp = (vy * 128 + vx) * 4
-                    vector[vp] = 150; vector[vp+1] = 240; vector[vp+2] = 190; vector[vp+3] = UInt8(min(255, Int(vector[vp+3]) + 20))
+                    vector[vp] = UInt8(max(40,r*255)); vector[vp+1] = UInt8(max(40,g*255)); vector[vp+2] = UInt8(max(40,b*255)); vector[vp+3] = UInt8(min(255, Int(vector[vp+3]) + 20))
                 }
                 if options.falseColor {
                     let color: (UInt8, UInt8, UInt8)
@@ -85,8 +88,9 @@ actor MonitorProcessor {
             } }
         }
         let maximum = max(1, hist.max() ?? 1)
+        let rgbMaximum = max(1, rgbHist.flatMap { $0 }.max() ?? 1)
         return MonitorAnalysis(overlay: options.zebra || options.falseColor || options.peaking ? makeImage(overlay, width, height) : nil,
-            histogram: options.histogram ? hist.map { $0 / maximum } : [], waveform: options.waveform ? makeImage(wave, width, 96) : nil,
+            histogram: options.histogram ? hist.map { $0 / maximum } : [], rgbHistogram: options.histogram ? rgbHist.map { $0.map { $0 / rgbMaximum } } : [], waveform: options.waveform ? makeImage(wave, width, 96) : nil,
             vectorscope: options.vectorscope ? makeImage(vector, 128, 128) : nil)
     }
     private func makeImage(_ bytes: [UInt8], _ width: Int, _ height: Int) -> UIImage? {

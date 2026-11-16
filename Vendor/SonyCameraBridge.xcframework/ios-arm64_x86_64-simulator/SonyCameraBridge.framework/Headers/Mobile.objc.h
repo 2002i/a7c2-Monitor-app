@@ -23,10 +23,16 @@
 - (nonnull instancetype)initWithRef:(_Nonnull id)ref;
 - (nonnull instancetype)init;
 /**
+ * PTP/IP cancellation may close the command socket to avoid reusing a partially
+consumed transaction; the caller then reconnects before another operation.
+ */
+- (void)cancelTransfer;
+/**
  * Capture refuses stale queued images. The caller can download them explicitly.
 The shutter may have fired if a later transfer step fails; never auto-retry it.
  */
 - (NSData* _Nullable)capture:(NSError* _Nullable* _Nullable)error;
+- (NSString* _Nonnull)captureToFile:(NSString* _Nullable)destination error:(NSError* _Nullable* _Nullable)error;
 - (void)close;
 /**
  * Connect never disables authentication. Empty user chooses an already-open
@@ -39,7 +45,13 @@ camera into contents-transfer mode. No delete or format API is exported.
  */
 - (NSString* _Nonnull)contents:(int64_t)after error:(NSError* _Nullable* _Nullable)error;
 - (NSData* _Nullable)downloadContent:(NSString* _Nullable)key error:(NSError* _Nullable* _Nullable)error;
+/**
+ * Stream any listed original (RAW, video and sidecars included) without decoding
+or re-encoding it and without the legacy byte-buffer API's 80 MB limit.
+ */
+- (BOOL)downloadContentToFile:(NSString* _Nullable)key destination:(NSString* _Nullable)destination error:(NSError* _Nullable* _Nullable)error;
 - (NSData* _Nullable)downloadPending:(NSError* _Nullable* _Nullable)error;
+- (NSString* _Nonnull)downloadPendingToFile:(NSString* _Nullable)destination error:(NSError* _Nullable* _Nullable)error;
 /**
  * A frame is delivered at most once. Returning a cached JPEG repeatedly hid
 stalled HTTP receivers from the app's last-frame timer and preview recorder.
@@ -64,6 +76,10 @@ download. A missing/unsupported thumbnail never consumes a capture queue.
 - (NSData* _Nullable)thumbnail:(NSString* _Nullable)key error:(NSError* _Nullable* _Nullable)error;
 - (BOOL)toggleMovie:(NSError* _Nullable* _Nullable)error;
 - (BOOL)touch:(long)x y:(long)y error:(NSError* _Nullable* _Nullable)error;
+/**
+ * TransferProgress reports bytes actually written in the current/last transfer.
+ */
+- (int64_t)transferProgress;
 @end
 
 /**

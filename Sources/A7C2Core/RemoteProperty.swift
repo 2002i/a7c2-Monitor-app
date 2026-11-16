@@ -29,7 +29,7 @@ public struct RemoteProperty: Codable, Identifiable, Equatable, Sendable {
         }
     }
     public var localizedName: String {
-        [0x5007: "光圈", 0x5008: "当前焦距", 0x5009: "对焦距离（机身值）", 0x5010: "曝光补偿", 0x5005: "白平衡", 0x500F: "ISO", 0x500A: "对焦模式", 0x500E: "曝光模式", 0x5013: "拍摄模式"][code] ?? name
+        [0x5007: "光圈", 0x5008: "当前焦距", 0x5009: "对焦距离（机身值）", 0x5010: "曝光补偿", 0x5005: "白平衡", 0x500F: "ISO", 0x500A: "对焦模式", 0x500E: "曝光模式", 0x5013: "拍摄模式", 0xD222: "照片保存位置", 0xD268: "传输图像尺寸"][code] ?? name
     }
 }
 

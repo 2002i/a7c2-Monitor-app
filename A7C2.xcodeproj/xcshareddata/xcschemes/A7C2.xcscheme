@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "E9A2C6F247270851378A4C9D"
+               BlueprintIdentifier = "AE955B9689618240B9FBBD3C"
                BuildableName = "A7C2.app"
                BlueprintName = "A7C2"
                ReferencedContainer = "container:A7C2.xcodeproj">
@@ -28,9 +28,23 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "6081BD90CB7B1CBA2DBF30C9"
+               BlueprintIdentifier = "B76C2E127E94B67ADC98762D"
                BuildableName = "A7C2Tests.xctest"
                BlueprintName = "A7C2Tests"
+               ReferencedContainer = "container:A7C2.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "F6DB89A24D1C08A151089C9A"
+               BuildableName = "A7C2UITests.xctest"
+               BlueprintName = "A7C2UITests"
                ReferencedContainer = "container:A7C2.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -44,7 +58,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "E9A2C6F247270851378A4C9D"
+            BlueprintIdentifier = "AE955B9689618240B9FBBD3C"
             BuildableName = "A7C2.app"
             BlueprintName = "A7C2"
             ReferencedContainer = "container:A7C2.xcodeproj">
@@ -55,9 +69,19 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "6081BD90CB7B1CBA2DBF30C9"
+               BlueprintIdentifier = "B76C2E127E94B67ADC98762D"
                BuildableName = "A7C2Tests.xctest"
                BlueprintName = "A7C2Tests"
+               ReferencedContainer = "container:A7C2.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "F6DB89A24D1C08A151089C9A"
+               BuildableName = "A7C2UITests.xctest"
+               BlueprintName = "A7C2UITests"
                ReferencedContainer = "container:A7C2.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -77,7 +101,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "E9A2C6F247270851378A4C9D"
+            BlueprintIdentifier = "AE955B9689618240B9FBBD3C"
             BuildableName = "A7C2.app"
             BlueprintName = "A7C2"
             ReferencedContainer = "container:A7C2.xcodeproj">
@@ -94,7 +118,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "E9A2C6F247270851378A4C9D"
+            BlueprintIdentifier = "AE955B9689618240B9FBBD3C"
             BuildableName = "A7C2.app"
             BlueprintName = "A7C2"
             ReferencedContainer = "container:A7C2.xcodeproj">

@@ -69,15 +69,14 @@ struct ExposureView: View {
                 HStack(spacing: 8) {
                     if isWorking { ProgressView().tint(Studio.background) }
                     Text(isWorking ? "正在应用…" : "应用当前参数").font(.system(size: 14, weight: .semibold))
-                }.foregroundColor(Studio.background).frame(maxWidth: .infinity, minHeight: 46)
-                    .background(Studio.accent.opacity(canApply ? 1 : 0.4)).clipShape(RoundedRectangle(cornerRadius: 12))
-            }.buttonStyle(.plain).disabled(!canApply)
+                }
+            }.buttonStyle(StudioCompactButtonStyle(prominent: true)).disabled(!canApply)
             Text("真实相机的可调范围由当前模式与镜头决定；连接后显示机身允许的选项。")
                 .font(.system(size: 12)).foregroundColor(Studio.muted).fixedSize(horizontal: false, vertical: true)
             if let statusText {
                 Label(statusText, systemImage: "info.circle").font(.footnote).foregroundColor(Studio.accent)
             }
-        }.padding(16).studioCard()
+        }.padding(12).studioCard()
     }
 
     private var presetsPanel: some View {
@@ -100,7 +99,7 @@ struct ExposureView: View {
             if orderedPresets.isEmpty {
                 Text("还没有预设，在上方命名并保存。").font(.subheadline).foregroundColor(Studio.muted).padding(.vertical, 12)
             }
-        }.padding(16).studioCard()
+        }.padding(12).studioCard()
     }
 
     private func presetRow(_ preset: ShootingPreset) -> some View {
@@ -141,7 +140,7 @@ struct ExposureView: View {
                 ForEach(values, id: \.self) { Text($0).tag($0) }
             }.pickerStyle(.menu).labelsHidden().disabled(!canApply)
                 .accessibilityLabel(title)
-        }.padding(.horizontal, 12).frame(minHeight: 48).modifier(StudioSelectionSurface(selected: false))
+        }.padding(.horizontal, 12).frame(minHeight: 44).modifier(StudioSelectionSurface(selected: false))
     }
 
     @MainActor private func applyDraft() async {

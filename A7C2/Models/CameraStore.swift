@@ -28,11 +28,28 @@ import UniformTypeIdentifiers
 
     @Published var fullscreen = false
 
+    @Published private(set) var workspace: CameraWorkspace = .photo
+    @Published private(set) var switchingWorkspace = false
+
+    /// Complete the current movie before changing controls or opening the editor.
+    @discardableResult func selectWorkspace(_ mode: CameraWorkspace) async -> Bool {
+        guard !switchingWorkspace, !busy, !finishingPreview else { return false }
+        switchingWorkspace = true
+        defer { switchingWorkspace = false }
+        if startingPreview || recordingPreview { await stopPreviewRecording() }
+        workspace = mode
+        monitorOptions.locked = false
+        fullscreen = mode == .monitor
+        return true
+    }
+
     @Published var lutEnabled = false { didSet { UserDefaults.standard.set(lutEnabled, forKey: "lutEnabled"); updatePreview() } }
 
     @Published var lutIntensity = 1.0 { didSet { UserDefaults.standard.set(lutIntensity, forKey: "lutIntensity"); updatePreview() } }
 
     @Published var bakeLUTIntoPhotos = true { didSet { UserDefaults.standard.set(bakeLUTIntoPhotos, forKey: "bakeLUTIntoPhotos") } }
+
+    @Published var bakeLUTIntoVideos = true { didSet { UserDefaults.standard.set(bakeLUTIntoVideos, forKey: "bakeLUTIntoVideos") } }
 
     @Published private(set) var lut: CubeLUT?
 
@@ -75,6 +92,14 @@ import UniformTypeIdentifiers
     @Published private(set) var contentsCursor: Int64 = 0
 
     @Published var contentsStatus = "点击读取，查看机身存储卡上的照片。"
+    @Published private(set) var transferringFileID: String?
+    @Published private(set) var transferProgress: Double?
+    @Published private(set) var transferredBytes: Int64 = 0
+    private var transferProgressTask: Task<Void, Never>?
+    private var cameraTransferCancelled = false
+    private var cameraMediaNamespace = UUID().uuidString
+
+    @Published private(set) var startingPreview = false
 
     @Published private(set) var recordingPreview = false
 
@@ -84,6 +109,12 @@ import UniformTypeIdentifiers
 
     private var recordingIsDemo = false
 
+    private var recordingSessionID: UUID?
+
+    private var recordingLook: (CubeLUT, Double)?
+
+    private var previewStopRequested = false
+
     private let monitorProcessor = MonitorProcessor()
 
     private var liveTask: Task<Void, Never>?
@@ -92,7 +123,7 @@ import UniformTypeIdentifiers
 
     private var refreshFailures = 0
 
-    let library = PhotoLibrary()
+    let library: PhotoLibrary
 
     private var client: CameraClient?
 
@@ -116,7 +147,10 @@ import UniformTypeIdentifiers
 
     }
 
-    var canShoot: Bool { client?.capabilities.capture == true && !busy }
+    var canShoot: Bool {
+        client?.capabilities.capture == true && !busy && !switchingWorkspace &&
+            !startingPreview && !recordingPreview && !finishingPreview
+    }
 
     var canEdit: Bool { client?.capabilities.exposure == true && !busy }
 
@@ -140,7 +174,7 @@ import UniformTypeIdentifiers
 
     func connectCamera(user: String, password: String, fingerprint: String) async {
 
-        guard !busy, !finishingPreview, !Task.isCancelled else { return }
+        guard !busy, !startingPreview, !finishingPreview, !Task.isCancelled else { return }
 
         busy = true
 
@@ -150,7 +184,10 @@ import UniformTypeIdentifiers
 
         guard !Task.isCancelled else { connectionStatus = "连接已取消"; return }
 
+        let requestedWorkspace = workspace
         disconnect(force: true)
+        workspace = requestedWorkspace
+        fullscreen = requestedWorkspace == .monitor
 
         connectionStatus = "正在认证并建立 PTP/IP 会话…"
 
@@ -171,6 +208,10 @@ import UniformTypeIdentifiers
             sessionInfo = camera.information; remoteProperties = camera.properties
 
             settings = camera.currentSettings(); isConnected = true; isDemo = false
+            if autoSyncCameraPhotos {
+                do { try await ensureOriginalPhotoSize(camera) }
+                catch { message = "原尺寸传输未就绪：\(error.localizedDescription)" }
+            }
 
             connectionStatus = "已连接 \(sessionInfo?.model ?? "Sony 相机")"
 
@@ -242,12 +283,15 @@ import UniformTypeIdentifiers
 
                     self.frame = image; self.updatePreview()
 
-                    if self.recordingPreview {
-
-                        do { try await self.recorder.append(image) }
-
-                        catch { self.message = "监看录制中断：\(error.localizedDescription)"; await self.stopPreviewRecording() }
-
+                    if self.recordingPreview, let session = self.recordingSessionID {
+                        do { try await self.recorder.append(image, sessionID: session) }
+                        catch {
+                            // A late callback from a closed session must not stop a newer recording.
+                            if self.recordingSessionID == session {
+                                self.message = "监看录制中断：\(error.localizedDescription)"
+                                await self.stopPreviewRecording()
+                            }
+                        }
                     }
 
                 }
@@ -267,6 +311,9 @@ import UniformTypeIdentifiers
                         self.notice = self.liveViewStatus
 
                         ConnectionDiagnostics.log("Live view stalled; received prior frame=\(receivedFrame)")
+                        if self.recordingPreview || self.startingPreview {
+                            await self.stopPreviewRecording()
+                        }
 
                     }
 
@@ -284,6 +331,9 @@ import UniformTypeIdentifiers
 
                     let nsError = error as NSError
                     ConnectionDiagnostics.log("Live view stream failed: domain=\(nsError.domain); code=\(nsError.code); reason=\(error.localizedDescription)")
+                    if self.recordingPreview || self.startingPreview {
+                        await self.stopPreviewRecording()
+                    }
 
                     return
 
@@ -462,19 +512,34 @@ import UniformTypeIdentifiers
     }
 
     func enableCameraPhotoTransfer() async {
+        guard !busy, let camera = client as? SonyCameraClient else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            guard let destination = remoteProperties.first(where: { $0.code == 0xD222 }),
+                  destination.current == 17 || (destination.writable && destination.values.contains(17)) else {
+                throw CameraError.unsupported("请在机身将保存位置设为“相机与手机”，并选择需要传送的 JPEG / HEIF / RAW 原文件。")
+            }
+            if destination.current != 17 { try await camera.setProperty(destination.code, value: 17) }
+            try await ensureOriginalPhotoSize(camera)
+            remoteProperties = camera.properties
+            autoSyncCameraPhotos = true
+            cameraSyncStatus = "已开启原文件接收，保留相机存储卡副本"
+        } catch { message = error.localizedDescription }
+    }
 
-        guard let destination = remoteProperties.first(where: { $0.code == 0xD222 }),
-
-              destination.writable, destination.values.contains(17) else {
-
-            message = "请在机身将照片保存位置设为“相机与手机”，并选择 JPEG 或 HEIF。"; return
-
+    private func ensureOriginalPhotoSize(_ camera: SonyCameraClient) async throws {
+        guard let size = camera.properties.first(where: { $0.code == 0xD268 }) else { return }
+        if size.current != 1 {
+            guard size.writable, size.values.contains(1) else {
+                throw CameraError.unsupported("机身当前发送小尺寸照片。请在机身将传输图像尺寸设为“原尺寸”后拍摄。")
+            }
+            try await camera.setProperty(size.code, value: 1)
+            remoteProperties = camera.properties
+            guard camera.properties.first(where: { $0.code == size.code })?.current == 1 else {
+                throw CameraError.unsupported("机身尚未确认原尺寸传输，请检查机身设置。")
+            }
         }
-
-        await setRemoteProperty(destination, value: 17)
-
-        if remoteProperties.first(where: { $0.code == 0xD222 })?.current == 17 { autoSyncCameraPhotos = true }
-
     }
 
     func toggleMovie() async {
@@ -519,11 +584,13 @@ import UniformTypeIdentifiers
 
         do {
 
-            let data = try await camera.downloadPending()
-
-            ConnectionDiagnostics.log("Pending image received; bytes=\(data.count)")
-
-            let saved = await saveCapture(data, demo: false, look: look)
+            let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("Pending-\(UUID().uuidString).download")
+            beginCameraTransfer(camera, id: "pending")
+            defer { endCameraTransfer() }
+            let metadata = try await camera.downloadPendingOriginal(to: temporary)
+            endCameraTransfer()
+            ConnectionDiagnostics.log("Pending original received; bytes=\(metadata.size)")
+            let saved = await saveCameraOriginal(temporary, metadata: metadata, look: look)
 
             guard client === camera, !Task.isCancelled else { return }
 
@@ -588,58 +655,172 @@ import UniformTypeIdentifiers
     }
 
     func startPreviewRecording() async {
-
-        guard !recordingPreview, !finishingPreview, let frame else { return }
-
+        guard !busy, !switchingWorkspace, !startingPreview, !recordingPreview, !finishingPreview, !Task.isCancelled, let frame else { return }
+        workspace = .video
+        startingPreview = true
+        previewStopRequested = false
+        defer { startingPreview = false }
+        let look: (CubeLUT, Double)? = bakeLUTIntoVideos && lutEnabled
+            ? lut.map { ($0, lutIntensity.isFinite ? max(0, min(1, lutIntensity)) : 1) } : nil
+        let demo = isDemo
+        var openedSession: UUID?
+        notice = "正在准备监看录制…"
         do {
-
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("Monitor-\(UUID().uuidString).mov")
-
-            try await recorder.begin(url: url, size: frame.size)
-
-            recordingIsDemo = isDemo; recordingPreview = true; notice = "正在录制手机监看（无声、原始预览色彩）"
-
-        } catch { message = error.localizedDescription }
-
+            let pixelSize = CGSize(width: frame.size.width * frame.scale, height: frame.size.height * frame.scale)
+            let session = try await recorder.begin(url: url, size: pixelSize, cube: look?.0, intensity: look?.1 ?? 1)
+            openedSession = session
+            guard !previewStopRequested, !Task.isCancelled else {
+                await recorder.cancel(sessionID: session)
+                notice = "监看录制已取消"
+                return
+            }
+            try await recorder.append(frame, sessionID: session)
+            guard !previewStopRequested, !Task.isCancelled else {
+                await recorder.cancel(sessionID: session)
+                notice = "监看录制已取消"
+                return
+            }
+            recordingSessionID = session
+            recordingIsDemo = demo
+            recordingLook = look
+            recordingPreview = true
+            notice = look.map { "正在录制监看视频 · \($0.0.title) · \(Int($0.1 * 100))%（无声）" }
+                ?? "正在录制监看视频（无声、原始色彩）"
+        } catch {
+            if let openedSession { await recorder.cancel(sessionID: openedSession) }
+            notice = "监看录制未开始"
+            message = "无法开始录制：\(error.localizedDescription)"
+        }
     }
 
     func stopPreviewRecording() async {
-
-        guard recordingPreview else { return }
-
-        recordingPreview = false; finishingPreview = true; defer { finishingPreview = false }
-
+        if startingPreview {
+            previewStopRequested = true
+            return
+        }
+        guard recordingPreview, !finishingPreview, let session = recordingSessionID else { return }
+        recordingPreview = false
+        recordingSessionID = nil
+        finishingPreview = true
+        let look = recordingLook
+        let demo = recordingIsDemo
+        let saveAutomatically = autoSave
+        recordingLook = nil
+        defer { finishingPreview = false }
+        // Give the writer and local index time to finish when the app backgrounds.
+        // The App copy is committed before any potentially deferred Photos prompt.
+        var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "CompleteMonitorVideo") {
+            Task { @MainActor in
+                if backgroundTask != .invalid {
+                    UIApplication.shared.endBackgroundTask(backgroundTask)
+                    backgroundTask = .invalid
+                }
+            }
+        }
+        defer {
+            if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+        }
+        notice = "正在完成监看视频…"
         do {
-
-            let file = try await recorder.finish()
-
-            let photo = try library.addVideo(file, isDemo: recordingIsDemo)
-
-            notice = "监看视频已保存至 App"
-
-            if autoSave { do { try await library.saveToSystem(photo) } catch { message = error.localizedDescription } }
-
-        } catch { message = error.localizedDescription }
-
+            let file = try await recorder.finish(sessionID: session)
+            let video = try library.addVideo(file, isDemo: demo, lutName: look?.0.title, lutIntensity: look?.1)
+            let title = look == nil ? "监看视频" : "LUT 监看视频"
+            notice = "\(title)已保存至 App"
+            if saveAutomatically {
+                notice = "\(title)已保留，正在保存到手机相册…"
+                do {
+                    try await library.saveToSystem(video)
+                    notice = "\(title)已保存到手机相册"
+                } catch {
+                    notice = "\(title)已保留在 App，待补存"
+                    message = "视频写入手机相册失败：\(error.localizedDescription)。可在相册页重试保存。"
+                }
+            } else {
+                notice = "\(title)已保存至 App；自动保存已关闭，可在相册页保存到手机相册"
+            }
+        } catch {
+            notice = "监看视频未保存"
+            message = "监看视频保存失败：\(error.localizedDescription)"
+        }
     }
 
-    func downloadCameraFile(_ file: CameraMediaFile) async {
+    func localCameraFile(for file: CameraMediaFile) -> CapturedPhoto? {
+        library.importedPhoto(sourceCameraKey: cameraFileKey(file))
+    }
 
-        guard !busy, let camera = client as? SonyCameraClient else { return }
+    private func cameraFileKey(_ file: CameraMediaFile) -> String {
+        // Content IDs may be reused after changing cameras/cards. Cache only within
+        // this connection, and include the name/size/date of the listed original.
+        "\(cameraMediaNamespace)|\(file.key)|\(file.name)|\(file.size)|\(file.created)"
+    }
 
-        busy = true; defer { busy = false }
+    @discardableResult func downloadCameraFile(_ file: CameraMediaFile) async -> CapturedPhoto? {
+        if let existing = localCameraFile(for: file) { return existing }
+        guard !busy, file.downloadable, let camera = client as? SonyCameraClient else { return nil }
+        busy = true
+        let sourceKey = cameraFileKey(file)
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("Camera-\(UUID().uuidString).download")
+        beginCameraTransfer(camera, id: file.id, total: file.size)
+        defer {
+            busy = false
+            endCameraTransfer()
+        }
+        contentsStatus = "正在下载原文件：\(file.filename)"
+        do {
+            try await camera.downloadContent(file: file, to: temporary)
+            endCameraTransfer()
+            let photo = try library.addOriginalFile(temporary, filename: file.filename, isDemo: false,
+                sourceCameraKey: sourceKey, createdAt: ISO8601DateFormatter().date(from: file.created))
+            contentsStatus = "原文件已保存在 App：\(file.filename)"
+            notice = contentsStatus
+            if autoSave {
+                do { try await library.saveToSystem(photo) }
+                catch { message = "原文件已保留，可导出；系统相册保存未完成：\(error.localizedDescription)" }
+            }
+            await recoverPreviewAfterTransfer()
+            return photo
+        } catch {
+            contentsStatus = cameraTransferCancelled ? "下载已取消，机身原文件保留" : "原文件下载失败"
+            message = cameraTransferCancelled ? "传输已取消。若画面未恢复，请重新连接相机。" : error.localizedDescription
+            await recoverPreviewAfterTransfer()
+            return nil
+        }
+    }
 
-        let look = photoLook
+    func cancelCameraTransfer() {
+        guard transferringFileID != nil else { return }
+        cameraTransferCancelled = true
+        (client as? SonyCameraClient)?.cancelTransfer()
+    }
 
-        do { let data = try await camera.downloadContent(key: file.key); await saveCapture(data, demo: false, look: look); await recoverPreviewAfterTransfer() }
+    private func beginCameraTransfer(_ camera: SonyCameraClient, id: String, total: UInt64? = nil) {
+        cameraTransferCancelled = false
+        transferringFileID = id
+        transferredBytes = 0
+        transferProgress = total == nil ? nil : 0
+        transferProgressTask?.cancel()
+        transferProgressTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                let bytes = camera.transferProgress
+                self.transferredBytes = max(0, bytes)
+                if let total, total > 0 { self.transferProgress = min(1, Double(max(0, bytes)) / Double(total)) }
+                do { try await Task.sleep(nanoseconds: 200_000_000) } catch { return }
+            }
+        }
+    }
 
-        catch { message = "下载未完成：\(error.localizedDescription)" }
-
+    private func endCameraTransfer() {
+        transferProgressTask?.cancel(); transferProgressTask = nil
+        transferringFileID = nil; transferProgress = nil
     }
 
 
 
-    init() {
+    init(library: PhotoLibrary? = nil) {
+        self.library = library ?? PhotoLibrary()
 
         autoSave = UserDefaults.standard.object(forKey: "autoSave") as? Bool ?? true
 
@@ -648,6 +829,8 @@ import UniformTypeIdentifiers
         host = UserDefaults.standard.string(forKey: "cameraHost") ?? ""
 
         bakeLUTIntoPhotos = UserDefaults.standard.object(forKey: "bakeLUTIntoPhotos") as? Bool ?? true
+
+        bakeLUTIntoVideos = UserDefaults.standard.object(forKey: "bakeLUTIntoVideos") as? Bool ?? true
 
         let storedIntensity = UserDefaults.standard.object(forKey: "lutIntensity") as? Double ?? 1
 
@@ -679,7 +862,7 @@ import UniformTypeIdentifiers
 
             }
 
-            if let issue = library.loadError { message = "照片索引读取失败：\(issue)" }
+            if let issue = self.library.loadError { message = "照片索引读取失败：\(issue)" }
 
         } catch { message = "本地资料读取失败：\(error.localizedDescription)" }
 
@@ -689,7 +872,7 @@ import UniformTypeIdentifiers
 
     func startDemo() async {
 
-        guard !busy, !finishingPreview else { return }
+        guard !busy, !startingPreview, !finishingPreview else { return }
 
         busy = true; defer { busy = false }
 
@@ -726,6 +909,10 @@ import UniformTypeIdentifiers
     func disconnect(force: Bool = false) {
 
         guard !busy || force else { return }
+        cancelCameraTransfer()
+        cameraMediaNamespace = UUID().uuidString
+
+        if startingPreview { previewStopRequested = true }
 
         if recordingPreview { Task { await stopPreviewRecording() } }
 
@@ -736,6 +923,7 @@ import UniformTypeIdentifiers
         client?.disconnect(); client = nil; isDemo = false; isConnected = false; sessionInfo = nil; remoteProperties = []; frame = nil; renderedFrame = nil
 
         renderTask?.cancel(); analysis = MonitorAnalysis(); cameraFiles = []; contentsCursor = 0; notice = "相机未连接"; connectionStatus = "相机未连接"
+        monitorOptions.locked = false; fullscreen = false; workspace = .photo
 
         liveViewStatus = "尚未连接相机"
 
@@ -851,17 +1039,24 @@ import UniformTypeIdentifiers
                 ConnectionDiagnostics.log("Live view receiver stopped for still capture")
             }
 
-            // Send the shutter command only once; never retry the shutter as a recovery strategy.
-            let data = try await client.capture()
-            ConnectionDiagnostics.log("Captured image received; bytes=\(data.count)")
-
-            // Restore monitoring immediately, before potentially expensive LUT/photo saving.
-            if monitorPaused {
-                await recoverPreviewAfterTransfer(force: true)
-                monitorPaused = false
+            // Send the shutter command only once; never retry it after a download error.
+            if let camera = client as? SonyCameraClient {
+                try await ensureOriginalPhotoSize(camera)
+                let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("Capture-\(UUID().uuidString).download")
+                beginCameraTransfer(camera, id: "capture")
+                defer { endCameraTransfer() }
+                let metadata = try await camera.captureOriginal(to: temporary)
+                endCameraTransfer()
+                ConnectionDiagnostics.log("Captured original received; bytes=\(metadata.size)")
+                if monitorPaused {
+                    await recoverPreviewAfterTransfer(force: true)
+                    monitorPaused = false
+                }
+                _ = await saveCameraOriginal(temporary, metadata: metadata, look: look)
+            } else {
+                let data = try await client.capture()
+                _ = await saveCapture(data, demo: isDemo, look: look)
             }
-
-            _ = await saveCapture(data, demo: isDemo, look: look)
         } catch {
             countdown = 0
             notice = "拍摄或传输未完成，请查看提示"
@@ -873,6 +1068,45 @@ import UniformTypeIdentifiers
             if monitorPaused {
                 await recoverPreviewAfterTransfer(force: true)
             }
+        }
+    }
+
+    /// The transferred original always gets its own record and Photos receipt.
+    /// LUT output is an additional JPEG, never a replacement for the camera file.
+    @discardableResult func saveCameraOriginal(_ file: URL, metadata: CameraOriginalMetadata, look: (CubeLUT, Double)?) async -> Bool {
+        do {
+            let original = try library.addOriginalFile(file, filename: metadata.filename, isDemo: false, createdAt: metadata.creationDate)
+            var saveIDs: Set<UUID> = [original.id]
+            var renderingError: String?
+            if let (cube, intensity) = look, !original.isRAW, !original.isVideo {
+                do {
+                    try library.beginProcessing(original.id)
+                    defer { library.endProcessing(original.id) }
+                    notice = "原文件已保留，正在生成独立 LUT 照片…"
+                    let url = library.url(for: original)
+                    let data = try await Task.detached(priority: .userInitiated) { try Data(contentsOf: url, options: .mappedIfSafe) }.value
+                    let processed = try await renderer.renderPhoto(data, cube: cube, intensity: intensity)
+                    let derivative = try library.addLUTDerivative(processed, original: original, name: cube.title, intensity: intensity)
+                    saveIDs.insert(derivative.id)
+                } catch { renderingError = "原文件已保留，LUT 成片未生成：\(error.localizedDescription)" }
+            }
+            notice = "相机原文件已保存至 App：\(metadata.filename)"
+            if autoSave {
+                do {
+                    _ = try await library.saveToSystem(ids: saveIDs)
+                    notice = saveIDs.count > 1 ? "原文件与 LUT 成片已分别存入系统相册" : "相机原文件已存入系统相册"
+                } catch {
+                    notice = "原文件已保留在 App，可导出或补存"
+                    message = "系统相册未完成保存：\(error.localizedDescription)"
+                }
+            }
+            if let renderingError { message = [message, renderingError].compactMap { $0 }.joined(separator: "\n") }
+            // A LUT / Photos failure must not stop receipt of the next RAW+JPEG companion.
+            return true
+        } catch {
+            notice = "相机原文件未完成本地保存"
+            message = error.localizedDescription
+            return false
         }
     }
 

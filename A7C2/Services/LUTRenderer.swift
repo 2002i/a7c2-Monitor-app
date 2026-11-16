@@ -8,11 +8,11 @@ actor LUTRenderer {
     private let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
     func render(_ image: UIImage, cube: CubeLUT, intensity: Double) -> UIImage? {
         guard !Task.isCancelled else { return nil }
-        guard let input = CIImage(image: image), let output = filtered(input, cube: cube, intensity: intensity),
+        guard let input = CIImage(image: image), let output = Self.filtered(input, cube: cube, intensity: intensity),
               let cg = context.createCGImage(output, from: input.extent, format: .RGBA8, colorSpace: colorSpace) else { return nil }
         return UIImage(cgImage: cg)
     }
-    private func filtered(_ input: CIImage, cube: CubeLUT, intensity: Double) -> CIImage? {
+    nonisolated static func filtered(_ input: CIImage, cube: CubeLUT, intensity: Double) -> CIImage? {
         guard intensity.isFinite, let filter = CIFilter(name: "CIColorCubeWithColorSpace") else { return nil }
         filter.setValue(cube.dimension, forKey: "inputCubeDimension")
         filter.setValue(cube.data, forKey: "inputCubeData")
@@ -36,7 +36,7 @@ actor LUTRenderer {
               let input = CIImage(data: data, options: [.applyOrientationProperty: true]),
               input.extent.width > 0, input.extent.height > 0,
               input.extent.width * input.extent.height <= 120_000_000,
-              let output = filtered(input, cube: cube, intensity: intensity),
+              let output = Self.filtered(input, cube: cube, intensity: intensity),
               let cg = context.createCGImage(output, from: input.extent, format: .RGBA8, colorSpace: colorSpace) else {
             throw CubeError.invalid("无法处理这张照片，原片已保留。")
         }
