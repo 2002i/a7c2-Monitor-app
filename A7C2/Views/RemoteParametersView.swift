@@ -5,7 +5,11 @@ struct RemoteParametersView: View {
     var onDone: (() -> Void)? = nil
     @State private var selecting: RemoteProperty?
     private var lens: LensParameters { LensParameters(properties: store.remoteProperties) }
-    private var otherProperties: [RemoteProperty] { store.remoteProperties.filter { !lens.propertyCodes.contains($0.code) } }
+    private var otherProperties: [RemoteProperty] {
+        let priority = [0x500e, 0x10001, 0xd0df, 0xd20d, 0xd21e, 0x500f, 0x5010, 0x5005, 0xd20f, 0x5013]
+        let rest = store.remoteProperties.filter { !lens.propertyCodes.contains($0.code) }
+        return priority.compactMap { code in rest.first { $0.code == code } } + rest.filter { !priority.contains($0.code) }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -97,7 +101,7 @@ struct RemoteParametersView: View {
                 ForEach(otherProperties) { property in parameterRow(property) }
                 Text("可调选项来自机身；修改后读取并核对结果。").font(.caption).foregroundColor(Studio.muted)
             }.padding(12).studioCard()
-            if store.isConnected {
+            if store.supportsOriginalSync {
                 VStack(alignment: .leading, spacing: 12) {
                     StudioSectionTitle(title: "拍摄与传输", icon: "arrow.down.to.line")
                     Toggle("自动接收机身照片", isOn: $store.autoSyncCameraPhotos).font(.footnote)
@@ -113,7 +117,7 @@ struct RemoteParametersView: View {
                     if store.sessionInfo?.movie == true {
                         Button("切换相机录像") { Task { await store.toggleMovie() } }.frame(minHeight: 44).disabled(store.busy)
                     }
-                    Text("选择“相机与手机”与“原尺寸”传输，保留存储卡副本。接收机身提供的 JPEG / HEIF / RAW 原文件；RAW＋JPEG 的后续文件由自动接收继续同步。").font(.caption).foregroundColor(Studio.muted)
+                    Text("选择“相机与手机”与“原尺寸”传输，保留存储卡副本。拍摄 RAW＋JPEG 时，将传输文件格式设为「RAW 与 JPEG」，自动接收会继续同步第二份原片。").font(.caption).foregroundColor(Studio.muted)
                 }.padding(12).studioCard()
             }
         }

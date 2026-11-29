@@ -7,7 +7,7 @@ private final class CameraBridgeHandle: @unchecked Sendable {
     let value = MobileNewClient()!
 }
 
-@MainActor final class SonyCameraClient: CameraClient {
+@MainActor final class SonyCameraClient: OriginalTransferCamera {
     private let handle = CameraBridgeHandle()
     private let host: String
     private let user: String
@@ -306,36 +306,4 @@ private final class CameraBridgeHandle: @unchecked Sendable {
     }
     func focus(x: Int, y: Int) async throws { let bridge = handle; try await Task.detached { try bridge.value.touch(x, y: y) }.value }
 
-    func currentSettings() -> CameraSettings {
-        var result = CameraSettings(shutter: "—", aperture: "—", iso: "—", compensation: "—", whiteBalance: "—")
-        func property(_ codes: [Int]) -> RemoteProperty? { codes.compactMap { code in properties.first { $0.code == code } }.first }
-        if let p = property([0xD20D]) { result.shutter = p.label(p.current) }
-        if let p = property([0x5007]) { result.aperture = p.label(p.current) }
-        if let p = property([0xD21E, 0x500F]) { result.iso = p.label(p.current) }
-        if let p = property([0x5010]) { result.compensation = String(format: "%+.1f", Double(p.current) / 1000); if p.current == 0 { result.compensation = "0.0" } }
-        if let p = property([0x5005]) { result.whiteBalance = p.label(p.current); if p.current == 0x8010, let temp = property([0xD20F]) { result.whiteBalance = temp.label(temp.current) } }
-        return result
-    }
-    func apply(_ settings: CameraSettings) async throws -> CameraSettings {
-        _ = try await readProperties()
-        var changes: [(RemoteProperty, Int64)] = []
-        func choose(_ codes: [Int], _ text: String, match: (RemoteProperty, Int64) -> String = { $0.label($1) }) throws {
-            guard let p = codes.compactMap({ code in properties.first { $0.code == code } }).first else { throw CameraError.unsupported("相机未报告预设所需参数") }
-            if match(p, p.current) == text { return }
-            guard p.writable, let value = p.values.first(where: { match(p, $0) == text }) else { throw CameraError.unsupported("当前模式不允许设置 \(p.localizedName) 为 \(text)") }
-            changes.append((p, value))
-        }
-        try choose([0xD20D], settings.shutter)
-        try choose([0x5007], settings.aperture)
-        try choose([0xD21E, 0x500F], settings.iso)
-        try choose([0x5010], settings.compensation) { _, value in value == 0 ? "0.0" : String(format: "%+.1f", Double(value) / 1000) }
-        if settings.whiteBalance.hasSuffix("K") {
-            try choose([0x5005], "色温"); try choose([0xD20F], settings.whiteBalance)
-        } else { try choose([0x5005], settings.whiteBalance) }
-        // Preflight all values before the first write. Dependent constraints may
-        // still change after a write; each bridge call rechecks and reads back.
-        do { for (p, value) in changes { try await setProperty(p.code, value: value) } }
-        catch { _ = try? await readProperties(); throw CameraError.unsupported("预设应用未完成，部分参数可能已改变。\(error.localizedDescription)") }
-        return currentSettings()
-    }
 }

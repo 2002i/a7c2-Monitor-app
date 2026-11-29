@@ -62,8 +62,8 @@ target.build_configurations.each do |config|
     'SWIFT_VERSION' => '5.0',
     'TARGETED_DEVICE_FAMILY' => '1,2',
     'CODE_SIGN_STYLE' => 'Automatic',
-    'MARKETING_VERSION' => '0.7.2',
-    'CURRENT_PROJECT_VERSION' => '17',
+    'MARKETING_VERSION' => '0.8.0',
+    'CURRENT_PROJECT_VERSION' => '18',
     'ASSETCATALOG_COMPILER_APPICON_NAME' => 'AppIcon',
     'ENABLE_BITCODE' => 'NO',
     'SWIFT_STRICT_CONCURRENCY' => 'targeted'

@@ -141,7 +141,7 @@ struct GalleryView: View {
 
                     saveSettings
 
-                    if store.isConnected { cameraTransfer }
+                    if store.supportsOriginalSync { cameraTransfer }
 
                     if library.photos.isEmpty { emptyState }
 
@@ -368,7 +368,7 @@ struct GalleryView: View {
 
                 .disabled(store.busy)
 
-            Button("存储卡") { showCameraFiles = true }.frame(minHeight: 44)
+            if store.supportsCameraFiles { Button("存储卡") { showCameraFiles = true }.frame(minHeight: 44) }
 
         }.font(.subheadline).padding(12).studioCard()
 
@@ -581,6 +581,7 @@ struct GalleryView: View {
             return photo.lutName.map { "LUT 视频 · " + $0 } ?? (photo.sourceCameraKey == nil ? "监看视频" : "相机源视频")
         }
         if photo.isRAW { return "RAW 原文件" }
+        if let rendition = photo.rendition, photo.lutName == nil { return rendition }
         return photo.lutName.map { "LUT 照片 · " + $0 } ?? (photo.isDemo ? "演示照片" : (photo.sourceCameraKey == nil ? "照片原片" : "相机原片"))
 
     }

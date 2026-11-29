@@ -14,6 +14,7 @@ struct CapturedPhoto: Identifiable, Codable {
     var originalFilename: String?
     var systemStateUpdatedAt: Date?
     /// Camera-provided basename, retained even when this row is a LUT derivative.
+    var rendition: String?
     var sourceFilename: String?
     /// Caller supplies a camera identity + source file key, not just a basename.
     var sourceCameraKey: String?
@@ -175,7 +176,7 @@ struct SystemPhotoAccess {
     /// Ingest a camera download without decoding, transcoding, or loading its full contents.
     /// The downloaded temporary input is consumed only after the index commits.
     func addOriginalFile(_ file: URL, filename: String, isDemo: Bool = false,
-                         sourceCameraKey: String? = nil, createdAt: Date? = nil) throws -> CapturedPhoto {
+                         sourceCameraKey: String? = nil, createdAt: Date? = nil, rendition: String? = nil) throws -> CapturedPhoto {
         try requireWritableIndex()
         let sourceName = try Self.sourceBasename(filename)
         let attributes = try file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
@@ -184,7 +185,7 @@ struct SystemPhotoAccess {
         let ext = (sourceName as NSString).pathExtension
         let storedName = "A7C2_\(id.uuidString)" + (ext.isEmpty ? "" : "." + ext)
         let photo = CapturedPhoto(id: id, filename: storedName, createdAt: createdAt ?? Date(), isDemo: isDemo,
-                                  savedToPhotos: false, sourceFilename: sourceName, sourceCameraKey: sourceCameraKey,
+                                  savedToPhotos: false, rendition: rendition, sourceFilename: sourceName, sourceCameraKey: sourceCameraKey,
                                   mediaKind: CapturedPhoto.kind(for: sourceName))
         let destination = url(for: photo)
         let sourcePath = file.resolvingSymlinksInPath().standardizedFileURL.path

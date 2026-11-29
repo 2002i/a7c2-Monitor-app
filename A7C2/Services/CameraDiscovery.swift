@@ -32,6 +32,7 @@ struct DiscoveredCamera: Decodable, Identifiable, Equatable {
     private var monitorID = UUID()
     private var pathMonitor: NWPathMonitor?
     private var gateways: [String] = []
+    var wifiGateway: String? { gateways.first }
     private var rememberedHost = ""
     private var scanTask: Task<Void, Never>?
 
@@ -47,9 +48,9 @@ struct DiscoveredCamera: Decodable, Identifiable, Equatable {
         catch { return false }
     }) { self.discover = discover; self.probe = probe }
 
-    func startAutoDiscovery(rememberedHost: String) {
+    func startAutoDiscovery(rememberedHost: String, identifyDevices: Bool = true) {
         self.rememberedHost = rememberedHost.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard pathMonitor == nil else { scheduleAutomaticSearch(); return }
+        guard pathMonitor == nil else { if identifyDevices { scheduleAutomaticSearch() }; return }
         let monitor = NWPathMonitor(requiredInterfaceType: .wifi)
         pathMonitor = monitor
         monitorID = UUID(); let identity = monitorID
@@ -62,7 +63,7 @@ struct DiscoveredCamera: Decodable, Identifiable, Equatable {
             DispatchQueue.main.async {
                 guard let self, self.pathMonitor != nil, self.monitorID == identity else { return }
                 self.updateNetwork(available: ready, gateways: candidates)
-                if ready { self.scheduleAutomaticSearch() }
+                if ready && identifyDevices { self.scheduleAutomaticSearch() }
 
             }
         }

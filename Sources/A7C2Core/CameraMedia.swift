@@ -24,6 +24,7 @@ public struct CameraOriginalMetadata: Decodable, Sendable {
     public let format: Int
     public let size: UInt64
     public let created: String?
+    public var rendition: String? = nil
     public var filename: String { (name.replacingOccurrences(of: "\\", with: "/") as NSString).lastPathComponent }
     public var creationDate: Date? {
         guard let text = created?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }

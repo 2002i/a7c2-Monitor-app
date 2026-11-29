@@ -161,6 +161,20 @@ final class WorkspaceInteractionTests: XCTestCase {
         XCTAssertFalse(app.alerts.firstMatch.exists)
     }
 
+    func testUSBAndSmartRemoteConnectionEntries() {
+        let app = launch()
+        app.buttons["遥控拍照"].firstMatch.tap()
+        let routes = app.segmentedControls.firstMatch
+        waitUntilHittable(routes.buttons["USB 遥控"])
+        routes.buttons["USB 遥控"].tap()
+        XCTAssertTrue(app.buttons["检测 USB 相机"].waitForExistence(timeout: 5))
+        routes.buttons["智能遥控"].tap()
+        XCTAssertTrue(app.buttons["连接智能遥控"].waitForExistence(timeout: 5))
+        XCTAssertTrue(routes.buttons["Wi-Fi 遥控"].exists)
+        routes.buttons["USB 遥控"].tap()
+        closePanel(app)
+    }
+
     func testDisconnectedCaptureAndRecordOpenClosableConnection() {
         let app = launch()
         for entry in ["遥控拍照", "录制监看视频"] {

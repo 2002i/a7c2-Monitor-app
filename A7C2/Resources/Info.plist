@@ -15,6 +15,8 @@
     <key>UIRequiresFullScreen</key><true/>
     <key>UISupportedInterfaceOrientations~ipad</key><array><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
     <key>UIUserInterfaceStyle</key><string>Dark</string>
+    <key>NSCameraUsageDescription</key><string>通过 USB 访问你连接的 Sony 相机，读取实时画面与拍摄参数。</string>
+    <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
     <key>NSLocalNetworkUsageDescription</key><string>A7C2 需要在 Wi-Fi 内检测并连接你的 Sony 相机。</string>
     <key>NSBluetoothAlwaysUsageDescription</key><string>发现并配对你的 Sony 相机，读取经机身授权的 Wi-Fi 信息以帮助建立相机连接。</string>
     <key>NSPhotoLibraryUsageDescription</key><string>确认 A7C2 保存的照片与视频状态，并在你选择时删除这些系统相册副本。</string>

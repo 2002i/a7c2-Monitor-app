@@ -187,7 +187,7 @@ type property struct {
 	Values   []int64 `json:"values"`
 }
 
-var extraNames = map[uint16]string{0xD20D: "快门速度", 0xD21E: "ISO", 0xD20F: "色温", 0xD22C: "对焦区域", 0xD222: "照片保存位置", 0xD268: "传输照片尺寸"}
+var extraNames = map[uint16]string{0xD0DF: "快门类型", 0xD20D: "快门速度", 0xD21E: "ISO", 0xD20F: "色温", 0xD22C: "对焦区域", 0xD222: "照片保存位置", 0xD268: "传输照片尺寸", 0xD269: "传输文件格式"}
 
 func exposed(p ptpip.SonyProp) (string, string, bool) {
 	if name, ok := extraNames[p.Code]; ok {

@@ -251,7 +251,8 @@ struct MonitorView: View {
                     .frame(width: 6, height: 6)
 
                 // 相机名称
-                Text(store.isDemo ? "演示" : "A7C2")
+                Text(store.isDemo ? "演示" : store.sessionInfo?.model ?? "相机")
+                    .lineLimit(1)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(.white)
 
@@ -449,7 +450,7 @@ struct MonitorView: View {
                     VStack(spacing: 14) {
                         Image(systemName: "viewfinder").font(.system(size: 42, weight: .ultraLight)).foregroundColor(Studio.accent)
                         Text(store.isConnected ? "等待相机画面" : "让画面占据整个视野").font(.system(size: 26, weight: .semibold))
-                        Text(store.isConnected ? store.liveViewStatus : "连接 α7C II，开启实时监看与遥控拍摄")
+                        Text(store.isConnected ? store.liveViewStatus : "连接 Sony 相机，开启实时监看与遥控拍摄")
                             .font(.system(size: 12)).foregroundColor(.white.opacity(0.55)).multilineTextAlignment(.center)
                         HStack(spacing: 12) {
                             if store.isConnected {

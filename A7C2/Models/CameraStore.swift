@@ -174,6 +174,18 @@ import UniformTypeIdentifiers
 
     func connectCamera(user: String, password: String, fingerprint: String) async {
 
+        let camera = SonyCameraClient(host: host.trimmingCharacters(in: .whitespacesAndNewlines), user: user, password: password, fingerprint: fingerprint)
+
+        await connectRemote(camera, via: "PTP/IP")
+    }
+
+    func usesUSBDiscovery(_ discovery: SonyUSBDiscovery) -> Bool { (client as? SonyUSBCamera)?.discovery === discovery }
+
+    var supportsOriginalSync: Bool { isConnected && client is OriginalTransferCamera }
+
+    var supportsCameraFiles: Bool { isConnected && client is SonyCameraClient }
+
+    func connectRemote(_ camera: RemoteCameraClient, via transport: String) async {
         guard !busy, !startingPreview, !finishingPreview, !Task.isCancelled else { return }
 
         busy = true
@@ -189,14 +201,9 @@ import UniformTypeIdentifiers
         workspace = requestedWorkspace
         fullscreen = requestedWorkspace == .monitor
 
-        connectionStatus = "正在认证并建立 PTP/IP 会话…"
-
-        liveViewStatus = "正在建立相机会话"
-
-        ConnectionDiagnostics.log("Session start; authentication=\(!user.isEmpty)")
-
-        let camera = SonyCameraClient(host: host.trimmingCharacters(in: .whitespacesAndNewlines), user: user, password: password, fingerprint: fingerprint)
-
+        connectionStatus = "正在建立 \(transport) 会话…"
+        liveViewStatus = "正在等待相机"
+        ConnectionDiagnostics.log("Connecting over \(transport)")
         client = camera
 
         do {
@@ -208,12 +215,12 @@ import UniformTypeIdentifiers
             sessionInfo = camera.information; remoteProperties = camera.properties
 
             settings = camera.currentSettings(); isConnected = true; isDemo = false
-            if autoSyncCameraPhotos {
-                do { try await ensureOriginalPhotoSize(camera) }
+            if autoSyncCameraPhotos, let camera = camera as? OriginalTransferCamera {
+                do { try await prepareOriginalSync(camera) }
                 catch { message = "原尺寸传输未就绪：\(error.localizedDescription)" }
             }
 
-            connectionStatus = "已连接 \(sessionInfo?.model ?? "Sony 相机")"
+            connectionStatus = "已连接 \(sessionInfo?.model ?? "Sony 相机") · \(transport)"
 
             notice = camera.liveViewError.map { "已连接；监看启动失败：\($0)" } ?? "相机会话已建立"
 
@@ -359,7 +366,7 @@ import UniformTypeIdentifiers
 
                 do { try await Task.sleep(nanoseconds: 2_000_000_000) } catch { return }
 
-                guard let self, !self.busy, let camera = self.client as? SonyCameraClient else { continue }
+                guard let self, !self.busy, let camera = self.client as? RemoteCameraClient else { continue }
 
                 do {
 
@@ -371,6 +378,7 @@ import UniformTypeIdentifiers
 
                     self.remoteProperties = values; self.settings = camera.currentSettings(); self.refreshFailures = 0
 
+                    guard let camera = camera as? OriginalTransferCamera else { continue }
                     self.pendingCameraPhotos = camera.pendingImageCount
 
                     if self.autoSyncCameraPhotos, !self.autoSyncPaused, camera.pendingImageCount > 0 {
@@ -417,7 +425,7 @@ import UniformTypeIdentifiers
 
     func setRemoteProperty(_ property: RemoteProperty, value: Int64) async {
 
-        guard !busy, let camera = client as? SonyCameraClient else { return }
+        guard !busy, let camera = client as? RemoteCameraClient else { return }
 
         busy = true; defer { busy = false }
 
@@ -447,7 +455,7 @@ import UniformTypeIdentifiers
 
     func restartLiveView() async {
 
-        guard !busy, isConnected, let camera = client as? SonyCameraClient else { return }
+        guard !busy, isConnected, let camera = client as? RemoteCameraClient else { return }
 
         busy = true; defer { busy = false }
 
@@ -455,7 +463,11 @@ import UniformTypeIdentifiers
 
         liveViewStatus = "正在重新连接实时画面…"
 
-        do { try await camera.restartLiveView(); startFrameLoop() }
+        do {
+            try await camera.restartLiveView()
+            sessionInfo = camera.information
+            startFrameLoop()
+        }
 
         catch { liveViewStatus = "画面恢复失败：\(error.localizedDescription)"; message = liveViewStatus }
 
@@ -512,23 +524,32 @@ import UniformTypeIdentifiers
     }
 
     func enableCameraPhotoTransfer() async {
-        guard !busy, let camera = client as? SonyCameraClient else { return }
+        guard !busy, let camera = client as? OriginalTransferCamera else { return }
         busy = true
         defer { busy = false }
         do {
-            guard let destination = remoteProperties.first(where: { $0.code == 0xD222 }),
-                  destination.current == 17 || (destination.writable && destination.values.contains(17)) else {
-                throw CameraError.unsupported("请在机身将保存位置设为“相机与手机”，并选择需要传送的 JPEG / HEIF / RAW 原文件。")
-            }
-            if destination.current != 17 { try await camera.setProperty(destination.code, value: 17) }
-            try await ensureOriginalPhotoSize(camera)
+            try await prepareOriginalSync(camera)
             remoteProperties = camera.properties
             autoSyncCameraPhotos = true
-            cameraSyncStatus = "已开启原文件接收，保留相机存储卡副本"
+            cameraSyncStatus = "已开启原文件接收"
         } catch { message = error.localizedDescription }
     }
 
-    private func ensureOriginalPhotoSize(_ camera: SonyCameraClient) async throws {
+    private func prepareOriginalSync(_ camera: OriginalTransferCamera) async throws {
+        if camera.properties.first(where: { $0.code == 0xD222 }) == nil && camera.pendingImageCount < 0 {
+            throw CameraError.unsupported("机身尚未报告原片传输状态，请在机身确认遥控保存设置。")
+        }
+        try await ensureOriginalPhotoSize(camera)
+        if let position = camera.properties.first(where: { $0.code == 0xD222 }), position.current & 1 == 0 {
+            guard position.writable, position.values.contains(17) else {
+                throw CameraError.unsupported("请在机身将保存位置设为「相机与手机」。")
+            }
+            try await camera.setProperty(position.code, value: 17)
+        }
+        remoteProperties = camera.properties
+    }
+
+    private func ensureOriginalPhotoSize(_ camera: OriginalTransferCamera) async throws {
         guard let size = camera.properties.first(where: { $0.code == 0xD268 }) else { return }
         if size.current != 1 {
             guard size.writable, size.values.contains(1) else {
@@ -566,7 +587,7 @@ import UniformTypeIdentifiers
 
     func syncPending(automatically: Bool = false) async {
 
-        guard !busy, let camera = client as? SonyCameraClient else { return }
+        guard !busy, let camera = client as? OriginalTransferCamera else { return }
 
         if automatically && (autoSyncPaused || !autoSyncCameraPhotos) { return }
 
@@ -792,10 +813,10 @@ import UniformTypeIdentifiers
     func cancelCameraTransfer() {
         guard transferringFileID != nil else { return }
         cameraTransferCancelled = true
-        (client as? SonyCameraClient)?.cancelTransfer()
+        (client as? OriginalTransferCamera)?.cancelTransfer()
     }
 
-    private func beginCameraTransfer(_ camera: SonyCameraClient, id: String, total: UInt64? = nil) {
+    private func beginCameraTransfer(_ camera: OriginalTransferCamera, id: String, total: UInt64? = nil) {
         cameraTransferCancelled = false
         transferringFileID = id
         transferredBytes = 0
@@ -951,7 +972,7 @@ import UniformTypeIdentifiers
 
         } catch {
 
-            if let camera = client as? SonyCameraClient { remoteProperties = camera.properties; settings = camera.currentSettings(); selectedPresetID = nil }
+            if let camera = client as? RemoteCameraClient { remoteProperties = camera.properties; settings = camera.currentSettings(); selectedPresetID = nil }
 
             message = error.localizedDescription
 
@@ -963,7 +984,7 @@ import UniformTypeIdentifiers
 
         guard let remote = preset.remoteValues, preset.version == 2 else { await apply(preset.settings, presetID: preset.id); return }
 
-        guard !busy, let camera = client as? SonyCameraClient else { message = "此预设需要连接真实相机。"; return }
+        guard !busy, let camera = client as? RemoteCameraClient else { message = "此预设需要连接真实相机。"; return }
 
         if let model = preset.cameraModel, model != sessionInfo?.model { message = "此预设来自 \(model)，与当前机型不一致。"; return }
 
@@ -1040,10 +1061,10 @@ import UniformTypeIdentifiers
             }
 
             // Send the shutter command only once; never retry it after a download error.
-            if let camera = client as? SonyCameraClient {
-                try await ensureOriginalPhotoSize(camera)
+            if let camera = client as? CameraFileCapture {
+                if let queued = camera as? OriginalTransferCamera { try await prepareOriginalSync(queued) }
                 let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("Capture-\(UUID().uuidString).download")
-                beginCameraTransfer(camera, id: "capture")
+                if let queued = camera as? OriginalTransferCamera { beginCameraTransfer(queued, id: "capture") }
                 defer { endCameraTransfer() }
                 let metadata = try await camera.captureOriginal(to: temporary)
                 endCameraTransfer()
@@ -1075,7 +1096,7 @@ import UniformTypeIdentifiers
     /// LUT output is an additional JPEG, never a replacement for the camera file.
     @discardableResult func saveCameraOriginal(_ file: URL, metadata: CameraOriginalMetadata, look: (CubeLUT, Double)?) async -> Bool {
         do {
-            let original = try library.addOriginalFile(file, filename: metadata.filename, isDemo: false, createdAt: metadata.creationDate)
+            let original = try library.addOriginalFile(file, filename: metadata.filename, isDemo: false, createdAt: metadata.creationDate, rendition: metadata.rendition)
             var saveIDs: Set<UUID> = [original.id]
             var renderingError: String?
             if let (cube, intensity) = look, !original.isRAW, !original.isVideo {
@@ -1090,11 +1111,11 @@ import UniformTypeIdentifiers
                     saveIDs.insert(derivative.id)
                 } catch { renderingError = "原文件已保留，LUT 成片未生成：\(error.localizedDescription)" }
             }
-            notice = "相机原文件已保存至 App：\(metadata.filename)"
+            notice = "\(metadata.rendition ?? "相机原文件")已保存至 App：\(metadata.filename)"
             if autoSave {
                 do {
                     _ = try await library.saveToSystem(ids: saveIDs)
-                    notice = saveIDs.count > 1 ? "原文件与 LUT 成片已分别存入系统相册" : "相机原文件已存入系统相册"
+                    notice = saveIDs.count > 1 ? "\(metadata.rendition ?? "原文件")与 LUT 成片已分别存入系统相册" : "\(metadata.rendition ?? "相机原文件")已存入系统相册"
                 } catch {
                     notice = "原文件已保留在 App，可导出或补存"
                     message = "系统相册未完成保存：\(error.localizedDescription)"

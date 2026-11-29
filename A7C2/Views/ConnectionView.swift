@@ -1,6 +1,17 @@
 import SwiftUI
 
+private enum CameraRoute: String, CaseIterable {
+    case usb = "USB 遥控"
+    case smart = "智能遥控"
+    case network = "Wi-Fi 遥控"
+}
+
 struct ConnectionView: View {
+    @AppStorage("connectionRoute") private var route: CameraRoute = .usb
+    @AppStorage("smartRemoteAddress") private var smartAddress = ""
+    @StateObject private var usb = SonyUSBDiscovery()
+    @State private var monitorConnection: Task<Void, Never>?
+
     @EnvironmentObject private var store: CameraStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -24,40 +35,61 @@ struct ConnectionView: View {
             StudioPageHeader(title: "连接相机", subtitle: store.isConnected ? "会话已连接" : (store.isDemo ? "演示模式" : "发现设备，开启实时监看与遥控拍摄"), icon: "camera.aperture", onDone: closeConnection)
             GeometryReader { geometry in
                 HStack(alignment: .top, spacing: 12) {
-                    if geometry.size.width > 650 {
+                    if geometry.size.width > 650 && route == .network {
                         ScrollView { connectionSteps.padding(14) }
                             .frame(width: 176).background(Studio.panel).cornerRadius(12)
                     }
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
-                            if geometry.size.width <= 650 { connectionSteps }
-                            statusCard
-                            if automatic.phase == .needsAuthentication {
-                                connectionCard("相机访问认证", icon: "lock.shield") { authenticationFields }
+                            if !store.isConnected {
+                                Picker("连接方式", selection: $route) {
+                                    ForEach(CameraRoute.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                                }.pickerStyle(.segmented).disabled(store.busy)
                             }
-                            if let ssid = bluetooth.networkSSID, automatic.selectedHost == nil, !store.isConnected {
-                                networkCard(ssid)
+                            if route == .network && geometry.size.width <= 650 { connectionSteps }
+                            if route == .network || store.isConnected || store.isDemo {
+                                statusCard
                             }
-                            camerasCard
-                            manualCard
+                            if route == .network {
+                                if automatic.phase == .needsAuthentication {
+                                    connectionCard("相机访问认证", icon: "lock.shield") { authenticationFields }
+                                }
+                                if let ssid = bluetooth.networkSSID, automatic.selectedHost == nil, !store.isConnected {
+                                    networkCard(ssid)
+                                }
+                                camerasCard
+                                manualCard
+                            } else if !store.isConnected {
+                                monitorCard
+                                Button("体验演示画面") {
+                                    Task { await store.startDemo(); if store.isDemo { dismiss() } }
+                                }.font(.footnote).disabled(store.busy)
+                            }
                             diagnosticsCard
                         }.padding(.bottom, 16)
                     }
                 }.padding(.horizontal, 16).padding(.top, 8)
             }
         }.background(Studio.background).tint(Studio.accent)
-            .onAppear {
+            .task(id: route.rawValue + (store.isConnected ? ".connected" : ".idle")) {
                 guard !store.isConnected else { return }
-                bluetooth.start(); discovery.startAutoDiscovery(rememberedHost: store.host)
+                automatic.cancel(); bluetooth.stop(); discovery.stopAutoDiscovery(); usb.stop()
+                switch route {
+                case .usb: if usb.authorized { await usb.start() }
+                case .smart: discovery.startAutoDiscovery(rememberedHost: "", identifyDevices: false)
+                case .network: bluetooth.start(); discovery.startAutoDiscovery(rememberedHost: store.host)
+                }
             }
             .onDisappear {
+                monitorConnection?.cancel()
+                if !store.usesUSBDiscovery(usb) { usb.stop() }
                 automatic.cancel()
                 if store.retainsBluetoothLink(bluetooth) { bluetooth.pauseDiscovery() } else { bluetooth.stop() }
                 discovery.stopAutoDiscovery(); password = ""
             }
             .onChange(of: scenePhase) { phase in
-                if phase == .active, !automaticStopped, !store.isConnected {
-                    discovery.startAutoDiscovery(rememberedHost: store.host)
+                if phase == .active, route != .usb, !automaticStopped, !store.isConnected {
+                    discovery.startAutoDiscovery(rememberedHost: store.host, identifyDevices: route == .network)
                 }
             }
             .onChange(of: discovery.wifiDevices) { _ in continueAutomatically() }
@@ -89,6 +121,43 @@ struct ConnectionView: View {
             }
             .sheet(item: $share) { ShareSheet(items: [$0.url]) }
     }
+    private func openMonitor(_ camera: RemoteCameraClient) {
+        guard !store.busy else { return }
+        let name = route.rawValue
+        monitorConnection?.cancel()
+        monitorConnection = Task {
+            await store.connectRemote(camera, via: name)
+            if !Task.isCancelled, store.isConnected { dismiss() }
+        }
+    }
+
+    @ViewBuilder private var monitorCard: some View {
+        if route == .usb {
+            connectionCard("USB 遥控拍摄", icon: "cable.connector") {
+                Text(usb.status).font(.footnote)
+                ForEach(usb.cameras, id: \.self) { camera in
+                    Button("连接 " + (camera.name ?? "Sony 相机")) {
+                        openMonitor(SonyUSBCamera(camera, discovery: usb))
+                    }.buttonStyle(StudioCompactButtonStyle(prominent: true)).disabled(store.busy)
+                }
+                Button("检测 USB 相机") { Task { usb.stop(); await usb.start() } }
+                    .buttonStyle(StudioCompactButtonStyle()).disabled(store.busy)
+                Text(store.connectionStatus).font(.caption).textSelection(.enabled)
+            }
+        } else {
+            connectionCard("A6000 · Wi-Fi 智能遥控", icon: "wifi") {
+                Text("在机身打开「应用程序列表 → 智能遥控嵌入式」，再到 iPhone 的 Wi-Fi 设置加入机身显示的网络。").font(.footnote)
+                TextField("自动使用相机 Wi-Fi 网关，也可填写 IP 或服务 URL", text: $smartAddress)
+                    .keyboardType(.URL).autocapitalization(.none).disableAutocorrection(true)
+                Button("连接智能遥控") {
+                    let address = smartAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+                    openMonitor(SmartRemoteCamera(address: address.isEmpty ? discovery.wifiGateway ?? "" : address))
+                }.buttonStyle(StudioCompactButtonStyle(prominent: true)).disabled(store.busy)
+                Text(store.connectionStatus).font(.caption).textSelection(.enabled)
+            }
+        }
+    }
+
     private var currentStep: Int {
         if store.isConnected { return 3 }
         if automatic.phase == .needsAuthentication || automatic.phase == .connecting { return 2 }
@@ -321,7 +390,7 @@ struct ConnectionView: View {
     }
     private var enteredCredentials: CameraCredentials { CameraCredentials(user: user.trimmingCharacters(in: .whitespacesAndNewlines), password: password, fingerprint: fingerprint.trimmingCharacters(in: .whitespacesAndNewlines)) }
     private func continueAutomatically() {
-        guard !store.busy, !store.isConnected, !bluetooth.stage.inProgress, !automaticStopped,
+        guard route == .network, !store.busy, !store.isConnected, !bluetooth.stage.inProgress, !automaticStopped,
               [.idle, .waitingForNetwork, .failed].contains(automatic.phase) else { return }
         let matched = automatic.matchingCamera(in: discovery.wifiDevices)
         let remembered = autoEnterCamera ? CameraAutoConnector.reconnectCandidate(in: discovery.wifiDevices, lastConnectedHost: lastConnectedHost) : nil

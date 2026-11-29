@@ -17,6 +17,15 @@ struct CameraCapabilities {
     func liveFrame() async throws -> UIImage
 }
 
+@MainActor protocol RemoteCameraClient: CameraClient {
+    var information: CameraSessionInfo? { get }
+    var properties: [RemoteProperty] { get }
+    var liveViewError: String? { get }
+    func readProperties() async throws -> [RemoteProperty]
+    func setProperty(_ code: Int, value: Int64) async throws
+    func restartLiveView() async throws
+}
+
 enum CameraError: LocalizedError {
     case disconnected, invalidImage, frameUnavailable, unsupported(String)
     var errorDescription: String? {
@@ -83,4 +92,55 @@ enum DemoScene {
             mountain([.init(x: 0, y: 950), .init(x: 230, y: 930), .init(x: 490, y: 1030), .init(x: 750, y: 1100), .init(x: 1190, y: 1170), .init(x: 1800, y: 1160)], UIColor(red: 0.07, green: 0.15, blue: 0.16, alpha: 1))
         }
     }
+}
+
+extension RemoteCameraClient {
+    func currentSettings() -> CameraSettings {
+        var result = CameraSettings(shutter: "—", aperture: "—", iso: "—", compensation: "—", whiteBalance: "—")
+        func property(_ codes: [Int]) -> RemoteProperty? { codes.compactMap { code in properties.first { $0.code == code } }.first }
+        if let p = property([0xD20D]) { result.shutter = p.label(p.current) }
+        if let p = property([0x5007]) { result.aperture = p.label(p.current) }
+        if let p = property([0xD21E, 0x500F]) { result.iso = p.label(p.current) }
+        if let p = property([0x5010]) { result.compensation = String(format: "%+.1f", Double(p.current) / 1000); if p.current == 0 { result.compensation = "0.0" } }
+        if let balance = property([0x5005]) {
+            result.whiteBalance = balance.label(balance.current)
+            if result.whiteBalance == "色温", let temperature = property([0xD20F]) {
+                result.whiteBalance = temperature.label(temperature.current)
+            }
+        }
+        return result
+    }
+    func apply(_ settings: CameraSettings) async throws -> CameraSettings {
+        _ = try await readProperties()
+        var changes: [(RemoteProperty, Int64)] = []
+        func choose(_ codes: [Int], _ text: String, match: (RemoteProperty, Int64) -> String = { $0.label($1) }) throws {
+            guard let p = codes.compactMap({ code in properties.first { $0.code == code } }).first else { throw CameraError.unsupported("相机未报告预设所需参数") }
+            if match(p, p.current) == text { return }
+            guard p.writable, let value = p.values.first(where: { match(p, $0) == text }) else { throw CameraError.unsupported("当前模式不允许设置 \(p.localizedName) 为 \(text)") }
+            changes.append((p, value))
+        }
+        try choose([0xD20D], settings.shutter)
+        try choose([0x5007], settings.aperture)
+        try choose([0xD21E, 0x500F], settings.iso)
+        try choose([0x5010], settings.compensation) { _, value in value == 0 ? "0.0" : String(format: "%+.1f", Double(value) / 1000) }
+        if settings.whiteBalance.hasSuffix("K") {
+            try choose([0x5005], "色温"); try choose([0xD20F], settings.whiteBalance)
+        } else { try choose([0x5005], settings.whiteBalance) }
+        // Preflight all values before the first write. Dependent constraints may
+        // still change after a write; each bridge call rechecks and reads back.
+        do { for (p, value) in changes { try await setProperty(p.code, value: value) } }
+        catch { _ = try? await readProperties(); throw CameraError.unsupported("预设应用未完成，部分参数可能已改变。\(error.localizedDescription)") }
+        return currentSettings()
+    }
+}
+
+@MainActor protocol CameraFileCapture: RemoteCameraClient {
+    func captureOriginal(to destination: URL) async throws -> CameraOriginalMetadata
+}
+
+@MainActor protocol OriginalTransferCamera: CameraFileCapture {
+    var pendingImageCount: Int { get }
+    var transferProgress: Int64 { get }
+    func cancelTransfer()
+    func downloadPendingOriginal(to destination: URL) async throws -> CameraOriginalMetadata
 }
